@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mon programme nutrition</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --text: #1a1d23;
+    --muted: #5a6070;
+    --accent: #2f6feb;
+    --accent-soft: #e6efff;
+    --border: #e2e5ea;
+    --ok: #1f8a5b;
+    --bad: #c0392b;
+    --shadow: 0 6px 24px rgba(20,24,32,0.06);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+  header.hero {
+    background: linear-gradient(135deg, #1f3b73, #2f6feb);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  header.hero h1 { margin: 0 0 6px; font-size: 26px; }
+  header.hero p { margin: 0; opacity: .9; font-size: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 18px; }
+  .card h3 { margin: 16px 0 8px; font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+
+  /* tabs */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tab {
+    flex: 1 1 0; min-width: 160px;
+    border: 1px solid var(--border); background: var(--card);
+    border-radius: 12px; padding: 12px 14px; cursor: pointer;
+    text-align: left; transition: all .15s;
+  }
+  .tab:hover { border-color: var(--accent); }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tab .name { font-weight: 700; font-size: 15px; display: block; }
+  .tab .sub { font-size: 12px; opacity: .85; display: block; margin-top: 2px; }
+  .tab.active .sub { opacity: .9; }
+
+  .macro {
+    display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+    padding: 16px; background: var(--accent-soft); border-radius: 12px; margin-bottom: 16px;
+  }
+  .macro .big { font-size: 30px; font-weight: 800; color: var(--accent); line-height: 1; }
+  .macro .unit { font-size: 13px; color: var(--muted); }
+
+  .timeline { display: grid; gap: 10px; }
+  .meal {
+    display: grid; grid-template-columns: 90px 1fr; gap: 12px;
+    padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px;
+  }
+  .meal .time { font-weight: 700; color: var(--accent); font-size: 14px; }
+  .meal .food { font-size: 14px; }
+  .note { font-style: italic; color: var(--muted); margin-top: 8px; font-size: 14px; }
+
+  /* accordion */
+  .acc { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 8px; }
+  .acc button {
+    width: 100%; text-align: left; background: var(--card); border: none;
+    padding: 12px 14px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  }
+  .acc .body { padding: 0 14px 12px; display: none; }
+  .acc.open .body { display: block; }
+  .acc .chev { transition: transform .2s; }
+  .acc.open .chev { transform: rotate(90deg); }
+  .acc ul { margin: 6px 0; padding-left: 18px; }
+  .acc li { margin: 4px 0; font-size: 14px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .mini { border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .mini h4 { margin: 0 0 4px; font-size: 14px; }
+  .mini p { margin: 0; font-size: 13px; color: var(--muted); }
+
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .rules { grid-template-columns: 1fr; } }
+  .rules ul { list-style: none; padding: 0; margin: 0; }
+  .rules li { padding: 6px 0; font-size: 14px; border-bottom: 1px dashed var(--border); }
+  .rules li:last-child { border-bottom: none; }
+  .rules .ok::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+  .rules .bad::before { content: "✕ "; color: var(--bad); font-weight: 700; }
+
+  .list { list-style: disc; padding-left: 20px; }
+  .list li { margin: 4px 0; font-size: 14px; }
+
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+
+  .toolbar { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 12px; }
+  .btn { border: 1px solid var(--border); background: var(--card); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>Mon programme nutrition</h1>
+    <p>Chrononutrition ajustée au vélo et à la muscu · base 62 kg · petit déj 8 h 20</p>
+  </header>
+
+  <div class="toolbar">
+    <button class="btn" id="printBtn">Imprimer / PDF</button>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div id="content"></div>
+
+  <div class="card">
+    <h2>Selon l'horaire</h2>
+    <div id="accordions"></div>
+  </div>
+
+  <div class="card">
+    <h2>Pendant l'effort</h2>
+    <table>
+      <thead><tr><th>Sortie</th><th>Glucides</th></tr></thead>
+      <tbody>
+        <tr><td>Moins d'1 h en Z1</td><td>rien</td></tr>
+        <tr><td>1 h 30-3 h en Z1-Z2</td><td>35-50 g/h</td></tr>
+        <tr><td>Séance clé de plus de 75 min</td><td>60-80 g/h</td></tr>
+        <tr><td>Mercantour, à entraîner progressivement</td><td>60-80 g/h</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Commence à manger dès 30-45 min, avec une alerte Garmin toutes les 30 min.</p>
+    <div class="grid3" style="margin-top:12px">
+      <div class="mini"><h4>ISO Decathlon bio</h4><p>≈ 35 g / bidon · Boisson de base · 284 mg de sodium · sans caféine</p></div>
+      <div class="mini"><h4>Café (optionnel)</h4><p>caféine · 45 min avant une séance clé du midi</p></div>
+      <div class="mini"><h4>Pastille électrolytes</h4><p>0 g · Été et fortes chaleurs seulement</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Règles fixes</h2>
+    <div class="rules">
+      <div>
+        <h3>À faire</h3>
+        <ul>
+          <li class="ok">Habits secs et boisson chaude dès le retour</li>
+          <li class="ok">Les jours d'entraînement, c'est le pain qui augmente, pas le fromage</li>
+          <li class="ok">Faim moins de 5 h après le petit déj un jour d'entraînement : plus de pain</li>
+          <li class="ok">Protéines déjà suffisantes (~1,8-2,2 g/kg) : le shaker peut sauter</li>
+        </ul>
+      </div>
+      <div>
+        <h3>À éviter</h3>
+        <ul>
+          <li class="bad">Pas de fin de douche froide en hiver, ni d'eau froide dans les 4 h après la muscu</li>
+          <li class="bad">Pas de bouillon à la place des glucides pendant l'effort</li>
+          <li class="bad">Pas de règle « pas de féculents si la séance est plus de 5 h après le déjeuner »</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cholestérol</h2>
+    <ul class="list">
+      <li>Fromage : <strong>80-100 g</strong> le matin (au lieu de 150-180 g). Si le LDL monte, descends vers 60 g.</li>
+      <li>Prochain bilan : demande <strong>apoB</strong> et <strong>Lp(a)</strong></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Suivi 3-4 semaines</h2>
+    <ul class="list">
+      <li>Poids moyen par semaine : <strong>61,5-62,5 kg</strong> (2-3 pesées à jeun)</li>
+      <li>Plus de froid ni de grosse fatigue après l'effort</li>
+      <li>Énergie en fin de sortie et le lendemain, sommeil</li>
+      <li>Jour Sport qui te laisse vidé : passe le suivant en Clé</li>
+      <li>Poids qui monte sans gain d'énergie : recule d'un cran</li>
+      <li>Carnet pesé sur 3-4 jours, dont un jour d'intensité</li>
+    </ul>
+    <p class="note">Si la fatigue revient : ferritine, NFS, TSH, T3L, testostérone le matin.</p>
+  </div>
+
+  <footer>Établi le 7 novembre 2026</footer>
+</div>
+
+<script>
+const DATA = {
+  CLASSIQUE: {
+    name: "CLASSIQUE", sub: "repos · muscu · Z1 ≤ 1 h",
+    macro: { g: "185-250 g", ratio: "3-4 g/kg de glucides" },
+    meals: [
+      { time: "Matin 8 h 20", food: "2 œufs · 80-100 g de fromage · 70-90 g de pain · huile d'olive" },
+      { time: "Midi 14 h 30", food: "Viande ou poisson · 20-25 cl de féculents cuits" },
+      { time: "Goûter 18 h", food: "Fruit · amandes ou fruits secs" },
+      { time: "Shaker 19 h", food: "Optionnel. À garder après la muscu si le dîner est tard ou léger." },
+      { time: "Soir 20 h 30", food: "Poisson + légumes" },
+    ],
+    note: "C'est le jour où tu continues à sécher."
+  },
+  SPORT: {
+    name: "SPORT", sub: "Z1-Z2 1h30-3 h",
+    macro: { g: "250-310 g", ratio: "4-5 g/kg de glucides" },
+    meals: [
+      { time: "Matin 8 h 20", food: "2 œufs · 80-100 g de fromage · 100 g de pain · huile d'olive" },
+      { time: "Avant 11 h 15", food: "Barre ou banane" },
+      { time: "Pendant vélo", food: "35-50 g/h · 2 bidons ISO + 1 barre ou banane" },
+      { time: "Retour ~14 h", food: "Habits secs, boisson chaude. Banane si le déjeuner est à plus de 45 min." },
+      { time: "Midi 14 h 30", food: "Viande ou poisson · 50 cl de féculents cuits" },
+      { time: "Goûter 18 h", food: "Fruit · amandes ou fruits secs" },
+      { time: "Shaker 19 h", food: "Optionnel" },
+      { time: "Soir 20 h 30", food: "Poisson + légumes (100 % chrono)" },
+    ],
+    note: ""
+  },
+  CLE: {
+    name: "CLÉ", sub: "intensité · 2 séances · veille longue",
+    macro: { g: "310-430 g", ratio: "5-7 g/kg de glucides" },
+    meals: [
+      { time: "Matin 8 h 20", food: "2 œufs · 80-100 g de fromage · 100-120 g de pain ou avoine · huile d'olive" },
+      { time: "Avant 11 h 15", food: "Barre ou banane" },
+      { time: "Pendant vélo", food: "60-80 g/h si plus de 75 min · 2 bidons ISO + barres ou banane" },
+      { time: "Midi 14 h 30", food: "Viande ou poisson · 50 cl de féculents cuits" },
+      { time: "Goûter 18 h", food: "Fruit · amandes. Si muscu à 18 h : fruit léger à 17 h 30." },
+      { time: "Shaker 19 h", food: "Juste après la muscu, sinon optionnel" },
+      { time: "Soir 20 h 30", food: "Poisson + légumes + 150-200 g de féculents cuits" },
+    ],
+    note: "C'est le seul jour où tu sors vraiment du programme chrono."
+  }
+};
+
+const ACCORDIONS = [
+  { title: "Vélo le midi", items: [
+    "11 h 15 : barre ou banane si la sortie fait 1 h 30 ou plus, ou s'il y a de l'intensité",
+    "Banane au retour si le déjeuner est à plus de 45 min",
+    "14 h 30 : le déjeuner sert de recharge principale"
+  ]},
+  { title: "Vélo midi + muscu 18 h", badge: "Clé", items: [
+    "Matin et midi comme une journée Sport",
+    "17 h 30 : goûter léger (un fruit)",
+    "19 h : shaker juste après la muscu",
+    "20 h 30 : dîner avec féculents"
+  ]},
+  { title: "Muscu midi + vélo 18 h", badge: "Clé", items: [
+    "Petit déjeuner habituel avec 90 g de pain",
+    "14 h 30 : 50 cl de féculents (récupération muscu + carburant vélo)",
+    "17 h 30 : barre ou banane",
+    "Pendant : 35-45 g/h pour 1 h 30, rien pour 1 h en Z1",
+    "19 h 30 : shaker, puis dîner avec féculents"
+  ]}
+];
+
+const tabsEl = document.getElementById("tabs");
+const contentEl = document.getElementById("content");
+const accEl = document.getElementById("accordions");
+
+let current = localStorage.getItem("tab") || "SPORT";
+
+function renderTabs() {
+  tabsEl.innerHTML = "";
+  Object.keys(DATA).forEach(key => {
+    const d = DATA[key];
+    const btn = document.createElement("button");
+    btn.className = "tab" + (key === current ? " active" : "");
+    btn.innerHTML = `<span class="name">${d.name}</span><span class="sub">${d.sub}</span>`;
+    btn.onclick = () => { current = key; localStorage.setItem("tab", key); renderTabs(); renderContent(); };
+    tabsEl.appendChild(btn);
+  });
+}
+
+function renderContent() {
+  const d = DATA[current];
+  const mealsHtml = d.meals.map(m => `
+    <div class="meal">
+      <div class="time">${m.time}</div>
+      <div class="food">${m.food}</div>
+    </div>`).join("");
+  contentEl.innerHTML = `
+    <div class="card">
+      <div class="macro">
+        <div><div class="big">${d.macro.g}</div><div class="unit">glucides / jour</div></div>
+        <div><div class="big" style="font-size:18px;color:var(--muted)">${d.macro.ratio}</div></div>
+      </div>
+      <div class="timeline">${mealsHtml}</div>
+      ${d.note ? `<p class="note">${d.note}</p>` : ""}
+    </div>`;
+}
+
+function renderAccordions() {
+  accEl.innerHTML = "";
+  ACCORDIONS.forEach((a, idx) => {
+    const div = document.createElement("div");
+    div.className = "acc";
+    div.innerHTML = `
+      <button>${a.title}${a.badge ? ` <span style="font-size:11px;background:var(--accent-soft);color:var(--accent);padding:2px 6px;border-radius:6px;margin-left:6px">${a.badge}</span>` : ""} <span class="chev">▸</span></button>
+      <div class="body"><ul>${a.items.map(i=>`<li>${i}</li>`).join("")}</ul></div>`;
+    div.querySelector("button").onclick = () => div.classList.toggle("open");
+    accEl.appendChild(div);
+  });
+}
+
+renderTabs();
+renderContent();
+renderAccordions();
+
+document.getElementById("printBtn").onclick = () => window.print();
+</script>
+</body>
+</html>
