@@ -26,6 +26,9 @@ Le script crée et met à jour uniquement ces onglets :
 - `Carnet_Séances` : synthèse par jour (volume, séries, charge max, 1RM max, RIR moyen, exercices)
 - `Carnet_Sync` : date/heure de la dernière synchro
 - `Garmin_Seances` : séances de musculation récupérées depuis Garmin Connect par le script local `garmin/garmin_sync.py` (voir `garmin/README.md`)
+- `Carnet_Analyse` : synthèse croisée Carnet × Garmin — séances par jour (volume, 1RM, RIR, durée/FC/calories Garmin, densité kg/min), synthèse hebdomadaire, progression par exercice, points d'attention (séances Garmin sans carnet, carnet sans Garmin, RIR 0)
+
+> Les dates sont écrites en texte ISO (`AAAA-MM-JJ`) pour éviter tout décalage de fuseau entre Apps Script et le classeur.
 
 > Les onglets `Carnet_*` sont générés par la synchro : ne pas les modifier à la main.
 > Les autres onglets du classeur (`Suivi_2027`, `Muscu_2027_V2`, `Journal_Muscu`, etc.) ne sont jamais touchés.

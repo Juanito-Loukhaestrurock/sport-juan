@@ -59,5 +59,6 @@ Colonnes : `Date`, `Début`, `Nom`, `Type`, `Durée (min)`, `FC moyenne (bpm)`,
 `Charge d'entraînement`, `ID activité`.
 
 > Le script remplace le contenu de `Garmin_Seances` à chaque exécution (photo complète
-> des séances de musculation depuis `--since`). Ne pas modifier cet onglet à la main.
+> des séances de musculation depuis `--since`) et recalcule l'onglet croisé `Carnet_Analyse`.
+> Ne pas modifier ces onglets à la main.
 > Repli si Garmin bloque la connexion : export CSV manuel depuis Garmin Connect.
