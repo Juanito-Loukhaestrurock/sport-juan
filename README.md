@@ -11,7 +11,7 @@ Carnet de musculation pour le téléphone (Android), installable comme une appli
 utilisable **hors-ligne en salle**. Données stockées sur le téléphone (`localStorage`),
 export/import JSON et CSV (pour le tableur).
 
-- **4 onglets** : Saisir, Historique, Progression, Exercices
+- **5 onglets** : Saisir, Historique, Progression, Exercices, Bilan (volume hebdo sur 8 semaines + croisement Garmin léger)
 - Pré-rempli avec l'export de l'ancien artefact Claude : 63 entrées (21/10 → 18/12/2026), 14 exercices
 - Formules : charge totale = barre + 2 × charge si « par côté », sinon charge + barre ;
   volume = séries × reps × charge totale ; 1RM estimé = Epley (`charge × (1 + reps/30)`, indicatif > 12 reps)

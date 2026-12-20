@@ -21,6 +21,7 @@
     --accent:#c2410c;
     --accent-2:#ea580c;
     --accent-soft:#fde6d8;
+    --accent-muted:#f0b18d;
     --on-accent:#ffffff;
     --green:#15803d;
     --green-soft:#dcfce7;
@@ -28,8 +29,9 @@
     --red-soft:#fee2e2;
     --amber:#b45309;
     --amber-soft:#fef3c7;
-    --shadow:0 2px 10px rgba(70,40,10,.06);
+    --shadow:0 3px 14px rgba(70,40,10,.07);
     --shadow-lg:0 12px 40px rgba(40,20,5,.18);
+    --nav-shadow:0 8px 24px rgba(70,40,10,.14);
   }
   :root[data-theme="dark"]{
     --bg:#15120f;
@@ -42,6 +44,7 @@
     --accent:#fb923c;
     --accent-2:#fdba74;
     --accent-soft:#3d2113;
+    --accent-muted:#6b3d25;
     --on-accent:#1c1008;
     --green:#4ade80;
     --green-soft:#14331f;
@@ -49,16 +52,20 @@
     --red-soft:#3b1818;
     --amber:#fbbf24;
     --amber-soft:#3a2c0a;
-    --shadow:0 2px 10px rgba(0,0,0,.35);
+    --shadow:0 3px 14px rgba(0,0,0,.35);
     --shadow-lg:0 12px 40px rgba(0,0,0,.6);
+    --nav-shadow:0 8px 28px rgba(0,0,0,.5);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html{font-size:17px;-webkit-text-size-adjust:100%;}
   body{
-    margin:0;background:var(--bg);color:var(--text);
+    margin:0;background-color:var(--bg);color:var(--text);
+    background-image:radial-gradient(900px 420px at 50% -130px, color-mix(in srgb,var(--accent) 14%, transparent), transparent 70%);
+    background-repeat:no-repeat;
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     line-height:1.4;min-height:100dvh;
     padding-bottom:env(safe-area-inset-bottom);
+    font-variant-numeric:tabular-nums;
   }
   body.modal-open{overflow:hidden;}
   button,input,select,textarea{font:inherit;color:inherit;}
@@ -70,16 +77,23 @@
   .topbar{
     position:sticky;top:0;z-index:40;
     display:flex;align-items:center;justify-content:space-between;gap:10px;
-    padding:calc(12px + env(safe-area-inset-top)) 18px 12px;
-    background:color-mix(in srgb,var(--bg) 88%,transparent);
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    border-bottom:1px solid var(--border);
+    padding:calc(9px + env(safe-area-inset-top)) 16px 9px;
+    background:color-mix(in srgb,var(--bg) 86%,transparent);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid color-mix(in srgb,var(--border) 75%,transparent);
   }
-  .brand{display:flex;align-items:baseline;gap:7px;min-width:0;flex-wrap:wrap;}
-  .brand-main,.brand-accent{font-size:1.42rem;font-weight:800;letter-spacing:-.02em;}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;}
+  .brand-mark{
+    width:38px;height:38px;border-radius:13px;background:var(--accent-soft);color:var(--accent);
+    display:grid;place-items:center;flex-shrink:0;
+  }
+  .brand-mark svg{width:22px;height:22px;}
+  .brand-main,.brand-accent{font-size:1.3rem;font-weight:800;letter-spacing:-.025em;}
   .brand-accent{color:var(--accent);}
-  .brand-sub{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
   .top-actions{display:flex;gap:8px;flex-shrink:0;}
+  .ico-sun{display:none;}
+  :root[data-theme="dark"] .ico-sun{display:block;}
+  :root[data-theme="dark"] .ico-moon{display:none;}
   .icon-btn{
     position:relative;
     width:46px;height:46px;border-radius:15px;border:1px solid var(--border);
@@ -100,10 +114,10 @@
   /* ---------- Layout ---------- */
   .view{
     max-width:640px;margin:0 auto;
-    padding:16px 14px calc(104px + env(safe-area-inset-bottom));
+    padding:16px 14px calc(116px + env(safe-area-inset-bottom));
   }
   .card{
-    background:var(--card);border:1px solid var(--border);border-radius:22px;
+    background:var(--card);border:1px solid var(--border);border-radius:24px;
     box-shadow:var(--shadow);padding:18px 16px;margin-bottom:14px;
   }
   .card-sub{color:var(--muted);font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:4px 0 16px;}
@@ -197,12 +211,15 @@
   /* ---------- History ---------- */
   .history-overview{font-size:.9rem;color:var(--muted);margin:2px 2px 12px;font-weight:600;}
   .day-card{padding:0;overflow:hidden;}
-  .day-head{
-    display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;
-    padding:16px 16px 13px;border-bottom:1px solid var(--border);
-  }
-  .day-head h3{font-size:1.16rem;font-weight:800;letter-spacing:-.01em;}
+  .day-head{padding:16px 16px 13px;border-bottom:1px solid var(--border);}
+  .day-head-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .day-head h3{font-size:1.16rem;font-weight:800;letter-spacing:-.02em;}
   .day-sub{font-size:.83rem;font-weight:600;color:var(--muted);white-space:nowrap;}
+  .day-garmin{
+    display:inline-flex;align-items:center;gap:5px;margin-top:8px;
+    padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);
+    font-size:.76rem;font-weight:700;line-height:1.3;
+  }
   .entry{padding:14px 16px 10px;border-bottom:1px solid var(--border);}
   .entry:last-child{border-bottom:none;padding-bottom:8px;}
   .entry-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
@@ -267,6 +284,38 @@
   }
   .note-card b{color:var(--text);}
 
+  /* ---------- Bilan ---------- */
+  .bilan-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;}
+  .bilan-kicker{font-size:.74rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);}
+  .bilan-range{font-size:.88rem;font-weight:600;color:var(--muted);margin-top:2px;}
+  .bilan-hero{display:flex;align-items:baseline;gap:6px;}
+  .hero-big{font-size:2.25rem;font-weight:800;letter-spacing:-.04em;line-height:1.05;}
+  .hero-unit{font-size:.9rem;font-weight:700;color:var(--muted);}
+  .card-head-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;}
+  .section-h{font-size:1.16rem;font-weight:800;letter-spacing:-.02em;}
+  .section-sub{font-size:.78rem;font-weight:700;color:var(--muted);white-space:nowrap;}
+  .bilan-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .bilan-grid .stat{padding:12px 13px;}
+  .bilan-grid .stat-val{font-size:1.42rem;}
+  .bilan-alert{
+    display:flex;align-items:flex-start;gap:8px;margin-top:11px;padding:10px 12px;
+    border-radius:14px;background:var(--amber-soft);color:var(--amber);
+    font-size:.83rem;font-weight:600;line-height:1.4;
+  }
+  .bilan-ok{
+    display:flex;align-items:flex-start;gap:8px;margin-top:11px;padding:10px 12px;
+    border-radius:14px;background:var(--green-soft);color:var(--green);
+    font-size:.83rem;font-weight:600;line-height:1.4;
+  }
+  .bilan-empty{color:var(--muted);font-size:.9rem;line-height:1.5;margin:4px 0 12px;}
+  .bars{display:block;width:100%;height:auto;margin-top:2px;}
+  .mini-list{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;}
+  .mini-list li{display:flex;justify-content:space-between;gap:10px;font-size:.88rem;color:var(--muted);}
+  .mini-list li b{color:var(--text);font-weight:700;text-align:right;}
+  .note-card b{color:var(--text);}
+  .note-line{display:flex;justify-content:space-between;gap:12px;padding:4px 0;}
+  .note-line b{color:var(--text);font-weight:700;}
+
   /* ---------- Modal ---------- */
   .overlay{
     position:fixed;inset:0;z-index:100;background:rgba(20,12,5,.5);
@@ -307,26 +356,32 @@
   .switch:checked{background:var(--accent);}
   .switch:checked::after{transform:translateX(22px);}
 
-  /* ---------- Bottom nav ---------- */
+  /* ---------- Bottom nav (floating) ---------- */
   .tabbar{
-    position:fixed;left:0;right:0;bottom:0;z-index:50;
-    display:grid;grid-template-columns:repeat(4,1fr);
-    background:color-mix(in srgb,var(--card) 92%,transparent);
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    border-top:1px solid var(--border);
-    padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+    position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;
+    display:grid;grid-template-columns:repeat(5,1fr);
+    background:color-mix(in srgb,var(--card) 93%,transparent);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    border:1px solid var(--border);border-radius:24px;
+    box-shadow:var(--nav-shadow);
+    padding:5px 4px;
   }
   .tab{
-    border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;
-    padding:6px 2px;min-height:56px;border-radius:14px;color:var(--muted);
-    font-size:.72rem;font-weight:700;letter-spacing:.01em;
+    border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;
+    padding:5px 1px;min-height:52px;border-radius:16px;color:var(--muted);
+    font-size:.66rem;font-weight:700;letter-spacing:.005em;
+    transition:color .15s;
   }
-  .tab-ico{width:44px;height:30px;border-radius:999px;display:grid;place-items:center;transition:background .15s;}
-  .tab-ico svg{width:23px;height:23px;}
+  .tab-ico{width:40px;height:27px;border-radius:999px;display:grid;place-items:center;transition:background .15s,transform .15s;}
+  .tab-ico svg{width:21px;height:21px;}
   .tab.active{color:var(--accent);}
-  .tab.active .tab-ico{background:var(--accent-soft);}
+  .tab.active .tab-ico{background:var(--accent-soft);transform:translateY(-1px);}
+  @media (max-width:359px){
+    .tab{font-size:.6rem;}
+    .tab-ico{width:34px;}
+  }
   @media (min-width:640px){
-    .tabbar{max-width:640px;margin:0 auto;border-left:1px solid var(--border);border-right:1px solid var(--border);border-radius:20px 20px 0 0;}
+    .tabbar{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100% - 20px));}
   }
 
   /* ---------- Toast ---------- */
@@ -343,8 +398,10 @@
 
 <header class="topbar">
   <div class="brand">
-    <span class="brand-main">Carnet</span><span class="brand-accent">Muscu</span>
-    <span class="brand-sub">Juan Carlos</span>
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
+    </span>
+    <span><span class="brand-main">Carnet</span> <span class="brand-accent">Muscu</span></span>
   </div>
   <div class="top-actions">
     <button class="icon-btn" id="btn-backup" aria-label="Sauvegarde, export et synchronisation" title="Sauvegarde, export et synchronisation">
@@ -352,7 +409,8 @@
       <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
     </button>
     <button class="icon-btn" id="btn-theme" aria-label="Changer de thème" title="Mode sombre / clair">
-      <svg id="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+      <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+      <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
     </button>
   </div>
 </header>
@@ -376,6 +434,10 @@
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>
     <span>Exercices</span>
   </button>
+  <button class="tab" data-tab="bilan">
+    <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></span>
+    <span>Bilan</span>
+  </button>
 </nav>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -393,6 +455,7 @@ const SEED = {"exercises":[{"id":"squat","name":"Squat","type":"Barre libre","pe
 
 const STORAGE_KEY = 'carnet-muscu-v1';
 const SYNC_KEY = 'carnet-muscu-sync-v1';
+const GARMIN_KEY = 'carnet-muscu-garmin-v1';
 const THEME_KEY = 'carnet-muscu-theme';
 const TYPES = ['Machine','Barre libre','Câble'];
 const AMPLITUDES = ['complète','partielle','difficile',"complète, jusqu'en bas"];
@@ -493,6 +556,7 @@ function loadState(){
 }
 let state = loadState();
 let syncCfg = loadSyncConfig();
+let garminData = loadGarminData();
 let syncing = false;
 let dataRev = 0;
 let syncTimer = null;
@@ -535,7 +599,7 @@ function lastEntryFor(exId){
 /* ============================================================
    UI COMMUNE
    ============================================================ */
-const TABS = ['saisir','historique','progression','exercices'];
+const TABS = ['saisir','historique','progression','exercices','bilan'];
 let activeTab = TABS.includes(location.hash.replace('#','')) ? location.hash.replace('#','') : 'saisir';
 const view = document.getElementById('view');
 const toastEl = document.getElementById('toast');
@@ -811,9 +875,19 @@ function renderHistorique(){
   for(const date of dates){
     const list = groups.get(date);
     const vol = list.reduce((s,e) => s + entryVolume(e), 0);
+    const gs = garminDaySummary(date);
+    let garminLine = '';
+    if(gs){
+      const parts = ['Garmin'];
+      if(gs.durationMin) parts.push(fmtKg(gs.durationMin, 1) + ' min');
+      if(gs.avgHR != null) parts.push('FC ' + Math.round(gs.avgHR) + ' bpm');
+      if(gs.calories) parts.push(fmtKg(gs.calories, 0) + ' kcal');
+      garminLine = '<div class="day-garmin">' + esc(parts.join(' · ')) + '</div>';
+    }
     html += '<section class="card day-card">' +
-      '<div class="day-head"><h3>' + esc(dateLong(date)) + '</h3>' +
-      '<span class="day-sub">' + list.length + ' exo' + (list.length > 1 ? 's' : '') + ' · ' + fmtKg(vol, 0) + ' kg vol.</span></div>';
+      '<div class="day-head"><div class="day-head-top"><h3>' + esc(dateLong(date)) + '</h3>' +
+      '<span class="day-sub">' + list.length + ' exo' + (list.length > 1 ? 's' : '') + ' · ' + fmtKg(vol, 0) + ' kg vol.</span></div>' +
+      garminLine + '</div>';
     for(const e of list){
       const ex = exById(e.exerciseId);
       const name = ex ? ex.name : e.exerciseId;
@@ -1330,6 +1404,60 @@ function saveSyncConfig(){
 }
 function syncConfigured(){ return !!(syncCfg.url && syncCfg.token); }
 
+/* ---------- Données Garmin (reçues du Sheet à la synchro) ---------- */
+function normalizeGarmin(list){
+  if(!Array.isArray(list)) return [];
+  return list.filter(x => x && x.date).map(x => ({
+    date: String(x.date).slice(0,10),
+    start: x.start ? String(x.start) : '',
+    name: x.name ? String(x.name) : 'Musculation',
+    type: x.type ? String(x.type) : 'strength_training',
+    durationMin: (x.durationMin === '' || x.durationMin == null) ? null : Number(x.durationMin),
+    avgHR: (x.avgHR === '' || x.avgHR == null) ? null : Number(x.avgHR),
+    maxHR: (x.maxHR === '' || x.maxHR == null) ? null : Number(x.maxHR),
+    calories: (x.calories === '' || x.calories == null) ? null : Number(x.calories),
+    trainingLoad: (x.trainingLoad === '' || x.trainingLoad == null) ? null : Number(x.trainingLoad),
+    activityId: x.activityId ? String(x.activityId) : ''
+  })).sort((a,b) => a.date.localeCompare(b.date) || String(a.start).localeCompare(String(b.start)));
+}
+function loadGarminData(){
+  try{
+    const raw = localStorage.getItem(GARMIN_KEY);
+    if(raw) return normalizeGarmin(JSON.parse(raw));
+  }catch(e){}
+  return [];
+}
+function saveGarminData(){
+  try{ localStorage.setItem(GARMIN_KEY, JSON.stringify(garminData)); }catch(e){}
+}
+function garminByDateMap(){
+  const map = new Map();
+  for(const g of garminData){
+    if(!map.has(g.date)) map.set(g.date, []);
+    map.get(g.date).push(g);
+  }
+  return map;
+}
+function garminDaySummary(date){
+  const list = garminByDateMap().get(date);
+  if(!list || !list.length) return null;
+  let dur = 0, cal = 0, hrNum = 0, hrDen = 0, maxHR = null, count = list.length;
+  for(const g of list){
+    const d = Number(g.durationMin) || 0;
+    dur += d;
+    cal += Number(g.calories) || 0;
+    if(d > 0 && g.avgHR != null && isFinite(g.avgHR)){ hrNum += g.avgHR * d; hrDen += d; }
+    if(g.maxHR != null && isFinite(g.maxHR)) maxHR = maxHR == null ? g.maxHR : Math.max(maxHR, g.maxHR);
+  }
+  return {
+    count: count,
+    durationMin: dur,
+    avgHR: hrDen > 0 ? Math.round(hrNum / hrDen) : (list[0].avgHR != null ? list[0].avgHR : null),
+    maxHR: maxHR,
+    calories: cal || null
+  };
+}
+
 function relTime(iso){
   if(!iso) return '';
   const t = new Date(iso).getTime();
@@ -1435,6 +1563,11 @@ async function syncNow(manual){
     syncCfg.lastError = null;
     syncCfg.pending = (startRev !== dataRev);
     saveSyncConfig();
+    if(Array.isArray(data.garmin)){
+      garminData = normalizeGarmin(data.garmin);
+      saveGarminData();
+      if(activeTab === 'bilan' || activeTab === 'historique') render();
+    }
     if(manual) toast('Synchro Google Sheets ✓');
     if(syncCfg.pending) scheduleSync(700);
     return true;
@@ -1499,6 +1632,230 @@ function openSyncModal(){
 }
 
 /* ============================================================
+   ONGLET BILAN (léger) — volume hebdo + croisement Garmin
+   ============================================================ */
+function isoWeekStartLocal(dateStr){
+  const p = dateStr.split('-').map(Number);
+  const d = new Date(Date.UTC(p[0], p[1]-1, p[2]));
+  const dow = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() - (dow - 1));
+  return d.toISOString().slice(0,10);
+}
+function addDaysISO(iso, days){
+  const p = iso.split('-').map(Number);
+  const d = new Date(Date.UTC(p[0], p[1]-1, p[2]));
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0,10);
+}
+function isoWeekNum(mondayStr){
+  const p = mondayStr.split('-').map(Number);
+  const d = new Date(Date.UTC(p[0], p[1]-1, p[2]));
+  const target = new Date(d.valueOf());
+  const dayNr = (d.getUTCDay() + 6) % 7;
+  target.setUTCDate(target.getUTCDate() + 3 - dayNr);
+  const firstThursday = new Date(Date.UTC(target.getUTCFullYear(), 0, 4));
+  return 1 + Math.round(((target - firstThursday) / 86400000 - 3 + ((firstThursday.getUTCDay() + 6) % 7)) / 7);
+}
+function shortDateFR(iso){
+  const d = parseISO(iso);
+  return new Intl.DateTimeFormat('fr-FR', {day:'numeric', month:'short'}).format(d).replace('.', '');
+}
+function weekRangeLabel(mon){
+  const sun = addDaysISO(mon, 6);
+  const d1 = parseISO(mon), d2 = parseISO(sun);
+  const f1 = shortDateFR(mon), f2 = shortDateFR(sun);
+  if(d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear()){
+    return f1.replace(/\s+\S+$/, '') + ' – ' + f2;
+  }
+  return f1 + ' – ' + f2;
+}
+function fmtTons(v){ return fmtNum(v/1000, 1) + ' t'; }
+
+function buildBilan(){
+  const currMon = isoWeekStartLocal(todayISO());
+  const weeks = [];
+  for(let i = 7; i >= 0; i--){
+    const mon = addDaysISO(currMon, -7*i);
+    weeks.push({
+      mon: mon, label: 'S' + pad2(isoWeekNum(mon)),
+      volume: 0, sets: 0, dates: new Set(),
+      garminDuration: 0, garminCal: 0, garminActs: 0,
+      matchedVol: 0, matchedDur: 0, hrNum: 0, hrDen: 0, rirVals: [],
+      garminWithoutDates: new Set()
+    });
+  }
+  const byMon = new Map(weeks.map(w => [w.mon, w]));
+  const rangeStart = weeks[0].mon;
+  const rangeEnd = addDaysISO(currMon, 6);
+  const gMap = garminByDateMap();
+  const entriesInRange = state.entries.filter(e => e.date >= rangeStart && e.date <= rangeEnd);
+  const carnetDates = new Set(entriesInRange.map(e => e.date));
+
+  for(const e of entriesInRange){
+    const w = byMon.get(isoWeekStartLocal(e.date));
+    if(!w) continue;
+    w.dates.add(e.date);
+    const vol = entryVolume(e);
+    w.volume += vol;
+    w.sets += Number(e.sets) || 0;
+    if(e.rir != null && isFinite(e.rir)) w.rirVals.push(e.rir);
+    if(gMap.has(e.date)) w.matchedVol += vol;
+  }
+  for(const g of garminData){
+    if(g.date < rangeStart || g.date > rangeEnd) continue;
+    const w = byMon.get(isoWeekStartLocal(g.date));
+    if(!w) continue;
+    w.garminActs++;
+    const dur = Number(g.durationMin) || 0;
+    w.garminDuration += dur;
+    w.garminCal += Number(g.calories) || 0;
+    if(dur > 0 && g.avgHR != null && isFinite(g.avgHR)){
+      w.hrNum += g.avgHR * dur;
+      w.hrDen += dur;
+    }
+    if(carnetDates.has(g.date)) w.matchedDur += dur;
+    else w.garminWithoutDates.add(g.date);
+  }
+
+  const current = weeks[7];
+  const previous = weeks[6];
+  const deltaPct = (previous.volume > 0 && current.volume > 0)
+    ? (current.volume - previous.volume) / previous.volume * 100
+    : null;
+
+  let gDur = 0, gCal = 0, gHrNum = 0, gHrDen = 0, mVol = 0, mDur = 0;
+  const gWithout = new Set();
+  for(const w of weeks){
+    gDur += w.garminDuration;
+    gCal += w.garminCal;
+    gHrNum += w.hrNum;
+    gHrDen += w.hrDen;
+    mVol += w.matchedVol;
+    mDur += w.matchedDur;
+    w.garminWithoutDates.forEach(d => gWithout.add(d));
+  }
+  const matchedDates = [...carnetDates].filter(d => gMap.has(d)).length;
+  let rirZero = 0, rirKnown = 0;
+  for(const e of state.entries){
+    if(e.rir != null && isFinite(e.rir)){
+      rirKnown++;
+      if(Number(e.rir) === 0) rirZero++;
+    }
+  }
+  const allCarnetDates = new Set(state.entries.map(e => e.date));
+  const allGarminDates = new Set(garminData.map(g => g.date));
+  return {
+    weeks: weeks,
+    current: current,
+    previous: previous,
+    deltaPct: deltaPct,
+    rirZero: rirZero,
+    rirKnown: rirKnown,
+    garmin: {
+      durationMin: gDur,
+      calories: gCal,
+      avgHR: gHrDen > 0 ? Math.round(gHrNum / gHrDen) : null,
+      density: (mDur > 0 && mVol > 0) ? mVol / mDur : null,
+      matchedDates: matchedDates,
+      withoutDates: [...gWithout].sort(),
+      carnetWithoutAll: [...allCarnetDates].filter(d => !allGarminDates.has(d)),
+      withoutCarnetAll: [...allGarminDates].filter(d => !allCarnetDates.has(d))
+    }
+  };
+}
+
+function buildVolumeBars(weeks){
+  const n = weeks.length;
+  const max = Math.max(...weeks.map(w => w.volume), 1);
+  const X0 = 14, X1 = 306, Y0 = 28, Y1 = 104;
+  const slot = (X1 - X0) / n;
+  let out = '<line x1="' + X0 + '" y1="' + Y1 + '" x2="' + X1 + '" y2="' + Y1 + '" stroke="var(--border)" stroke-width="1"/>';
+  weeks.forEach((w, i) => {
+    const bw = Math.min(24, slot * 0.52);
+    const cx = X0 + slot * (i + 0.5);
+    const x = cx - bw / 2;
+    const h = w.volume > 0 ? Math.max(4, (w.volume / max) * (Y1 - Y0)) : 3;
+    const y = Y1 - h;
+    const isCurr = i === n - 1;
+    const fill = w.volume > 0 ? (isCurr ? 'var(--accent)' : 'var(--accent-muted)') : 'var(--card-2)';
+    out += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + Math.min(6, bw/3).toFixed(1) + '" fill="' + fill + '"/>';
+    if(w.volume > 0){
+      out += '<text x="' + cx.toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="' + (isCurr ? 'var(--accent)' : 'var(--muted)') + '">' + esc(fmtTons(w.volume)) + '</text>';
+    }
+    out += '<text x="' + cx.toFixed(1) + '" y="124" text-anchor="middle" font-size="10" font-weight="700" fill="' + (isCurr ? 'var(--accent)' : 'var(--muted)') + '">' + esc(w.label) + '</text>';
+  });
+  return '<svg class="bars" viewBox="0 0 320 132" role="img" aria-label="Volume hebdomadaire sur 8 semaines">' + out + '</svg>';
+}
+
+function renderBilan(){
+  const b = buildBilan();
+  const curr = b.current;
+  let deltaBadge = '';
+  if(b.deltaPct != null){
+    const d = Math.round(b.deltaPct);
+    if(d > 0) deltaBadge = '<span class="badge badge-up">▲ +' + fmtInt(d) + ' %</span>';
+    else if(d < 0) deltaBadge = '<span class="badge badge-down">▼ ' + fmtInt(d) + ' %</span>';
+    else deltaBadge = '<span class="badge badge-new">stable</span>';
+  }else if(curr.volume > 0){
+    deltaBadge = '<span class="badge badge-new">vs sem. préc. —</span>';
+  }
+  const avg8 = b.weeks.reduce((s, w) => s + w.volume, 0) / b.weeks.length;
+
+  let html = '';
+  html += '<section class="card">' +
+    '<div class="bilan-top"><div><p class="bilan-kicker">Cette semaine</p><p class="bilan-range">' + esc(weekRangeLabel(curr.mon)) + '</p></div>' + deltaBadge + '</div>' +
+    '<div class="bilan-hero"><span class="hero-big">' + esc(fmtKg(curr.volume, 0)) + '</span><span class="hero-unit">kg soulevés</span></div>' +
+    '<div class="preview" style="margin-top:14px;">' +
+      '<div class="stat"><span class="stat-lbl">Séances</span><span class="stat-val">' + curr.dates.size + '</span><span class="stat-unit">carnet</span></div>' +
+      '<div class="stat"><span class="stat-lbl">Séries</span><span class="stat-val">' + fmtInt(curr.sets) + '</span><span class="stat-unit">total</span></div>' +
+      '<div class="stat"><span class="stat-lbl">Durée Garmin</span><span class="stat-val">' + (curr.garminDuration ? esc(fmtKg(curr.garminDuration, 0)) : '—') + '</span><span class="stat-unit">' + (curr.garminDuration ? 'min' : 'aucune') + '</span></div>' +
+    '</div>' +
+  '</section>';
+
+  html += '<section class="card">' +
+    '<div class="card-head-row"><h2 class="section-h">Volume</h2><span class="section-sub">8 dernières semaines</span></div>' +
+    buildVolumeBars(b.weeks) +
+    '<p class="prog-hint" style="margin-top:6px;">Moyenne : ' + esc(fmtKg(avg8, 0)) + ' kg par semaine</p>' +
+  '</section>';
+
+  html += '<section class="card">' +
+    '<div class="card-head-row"><h2 class="section-h">Croisement Garmin</h2><span class="section-sub">8 dernières sem.</span></div>';
+  if(!garminData.length){
+    html += '<p class="bilan-empty">Aucune donnée Garmin sur le téléphone. Synchronise avec Google Sheets pour récupérer la durée, la FC et les calories de tes séances.</p>';
+    if(syncConfigured()){
+      html += '<button type="button" class="btn-ghost" id="bilan-sync">Synchroniser maintenant</button>';
+    }
+  }else{
+    const g = b.garmin;
+    html += '<div class="bilan-grid">' +
+      '<div class="stat accent"><span class="stat-lbl">Densité moyenne</span><span class="stat-val">' + (g.density != null ? esc(fmtKg(g.density, 0)) : '—') + '</span><span class="stat-unit">kg/min</span></div>' +
+      '<div class="stat"><span class="stat-lbl">FC moyenne</span><span class="stat-val">' + (g.avgHR != null ? Math.round(g.avgHR) : '—') + '</span><span class="stat-unit">bpm</span></div>' +
+      '<div class="stat"><span class="stat-lbl">Temps Garmin</span><span class="stat-val">' + (g.durationMin ? esc(fmtKg(g.durationMin / 60, 1)) : '—') + '</span><span class="stat-unit">heures</span></div>' +
+      '<div class="stat"><span class="stat-lbl">Calories</span><span class="stat-val">' + (g.calories ? esc(fmtKg(g.calories, 0)) : '—') + '</span><span class="stat-unit">kcal</span></div>' +
+    '</div>';
+    if(g.withoutDates.length){
+      html += '<div class="bilan-alert">⚠ ' + g.withoutDates.length + ' séance' + (g.withoutDates.length > 1 ? 's' : '') + ' Garmin sans entrée carnet : ' + esc(g.withoutDates.map(d => shortDateFR(d)).join(', ')) + '</div>';
+    }else{
+      html += '<div class="bilan-ok">✓ Toutes les séances Garmin de la période ont une entrée carnet.</div>';
+    }
+    html += '<ul class="mini-list"><li><span>Séances couplées carnet × Garmin</span><b>' + g.matchedDates + '</b></li></ul>';
+  }
+  html += '</section>';
+
+  html += '<div class="note-card">' +
+    '<div class="note-line"><span>Entrées à RIR 0</span><b>' + b.rirZero + ' / ' + b.rirKnown + ' renseignées</b></div>' +
+    (garminData.length
+      ? '<div class="note-line"><span>Carnet sans Garmin (total)</span><b>' + b.garmin.carnetWithoutAll.length + '</b></div>' +
+        '<div class="note-line"><span>Garmin sans carnet (total)</span><b>' + b.garmin.withoutCarnetAll.length + '</b></div>'
+      : '') +
+  '</div>';
+
+  view.innerHTML = html;
+  const btn = document.getElementById('bilan-sync');
+  if(btn) btn.addEventListener('click', () => { syncNow(true); });
+}
+
+/* ============================================================
    NAVIGATION & DÉMARRAGE
    ============================================================ */
 function render(){
@@ -1510,7 +1867,8 @@ function render(){
   if(activeTab === 'saisir') renderSaisir();
   else if(activeTab === 'historique') renderHistorique();
   else if(activeTab === 'progression') renderProgression();
-  else renderExercices();
+  else if(activeTab === 'exercices') renderExercices();
+  else renderBilan();
 }
 
 document.querySelectorAll('.tab').forEach(tab => {

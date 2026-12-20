@@ -98,6 +98,7 @@ function doPost(e) {
       entries: model.entries.length,
       exercises: model.exercises.length,
       sessions: model.sessions.length,
+      garmin: readGarmin_(ss),
       sheet: ss.getUrl()
     });
   } catch (err) {
