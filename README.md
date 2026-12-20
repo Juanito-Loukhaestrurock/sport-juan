@@ -17,7 +17,7 @@ export/import JSON et CSV (pour le tableur).
   volume = séries × reps × charge totale ; 1RM estimé = Epley (`charge × (1 + reps/30)`, indicatif > 12 reps)
 - Sauvegarde / export (bouton en haut à droite) : JSON complet, CSV entrées, CSV exercices, import JSON
 
-**En ligne (GitHub Pages)** : https://juan-gis-data-eng.github.io/sport-juan/muscu/
+**En ligne (GitHub Pages)** : https://juanito-loukhaestrurock.github.io/sport-juan/muscu/
 
 > Pour activer GitHub Pages si besoin : Settings du dépôt → Pages → Deploy from a branch → `main` / `/ (root)`.
 > Pour installer sur Android : ouvrir l'URL dans Chrome → menu ⋮ → « Installer l'application » (ou « Ajouter à l'écran d'accueil »).
