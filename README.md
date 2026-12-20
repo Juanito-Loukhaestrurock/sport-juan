@@ -1,4 +1,39 @@
-# Mon programme nutrition
+# Sport Juan — nutrition & carnet de muscu
+
+Deux applications web statiques (sans build ni dépendance), dans le même dépôt :
+
+- **`index.html`** — « Mon programme nutrition » (voir ci-dessous)
+- **`muscu/`** — « Carnet Muscu » (suivi des séances de musculation, PWA hors-ligne)
+
+## Carnet Muscu (`muscu/`)
+
+Carnet de musculation pour le téléphone (Android), installable comme une appli (PWA) et
+utilisable **hors-ligne en salle**. Données stockées sur le téléphone (`localStorage`),
+export/import JSON et CSV (pour le tableur).
+
+- **4 onglets** : Saisir, Historique, Progression, Exercices
+- Pré-rempli avec l'export de l'ancien artefact Claude : 63 entrées (21/10 → 18/12/2026), 14 exercices
+- Formules : charge totale = barre + 2 × charge si « par côté », sinon charge + barre ;
+  volume = séries × reps × charge totale ; 1RM estimé = Epley (`charge × (1 + reps/30)`, indicatif > 12 reps)
+- Sauvegarde / export (bouton en haut à droite) : JSON complet, CSV entrées, CSV exercices, import JSON
+
+**En ligne (GitHub Pages)** : https://juan-gis-data-eng.github.io/sport-juan/muscu/
+
+> Pour activer GitHub Pages si besoin : Settings du dépôt → Pages → Deploy from a branch → `main` / `/ (root)`.
+> Pour installer sur Android : ouvrir l'URL dans Chrome → menu ⋮ → « Installer l'application » (ou « Ajouter à l'écran d'accueil »).
+
+**En local** (même serveur que la nutrition) :
+
+```bash
+cd /Users/juanmontenegro/Documents/Sport_Juan
+python3 -m http.server 8000 --bind 0.0.0.0
+```
+
+Puis http://localhost:8000/muscu/ (ou `http://<IP-locale>:8000/muscu/` depuis le téléphone).
+
+---
+
+## Mon programme nutrition (`index.html`)
 
 Application web interactive reprenant le programme nutritionnel « Mon programme nutrition »
 (chrononutrition ajustée au vélo et à la muscu, base 62 kg).
