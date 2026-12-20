@@ -16,6 +16,8 @@ export/import JSON et CSV (pour le tableur).
 - Formules : charge totale = barre + 2 × charge si « par côté », sinon charge + barre ;
   volume = séries × reps × charge totale ; 1RM estimé = Epley (`charge × (1 + reps/30)`, indicatif > 12 reps)
 - Sauvegarde / export (bouton en haut à droite) : JSON complet, CSV entrées, CSV exercices, import JSON
+- **Synchro automatique Google Sheets** (onglets `Carnet_Entrées`, `Carnet_Exercices`, `Carnet_Séances`, `Carnet_Sync`) :
+  mise en place dans [`apps-script/README.md`](apps-script/README.md) (script `apps-script/Code.gs`)
 
 **En ligne (GitHub Pages)** : https://juanito-loukhaestrurock.github.io/sport-juan/muscu/
 

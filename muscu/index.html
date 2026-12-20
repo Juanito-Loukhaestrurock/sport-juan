@@ -81,10 +81,19 @@
   .brand-sub{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
   .top-actions{display:flex;gap:8px;flex-shrink:0;}
   .icon-btn{
+    position:relative;
     width:46px;height:46px;border-radius:15px;border:1px solid var(--border);
     background:var(--card);display:grid;place-items:center;color:var(--text);
     box-shadow:var(--shadow);transition:transform .08s ease,background .15s;
   }
+  .sync-dot{
+    position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;
+    display:none;border:2px solid var(--card);box-sizing:content-box;
+  }
+  .sync-dot.on{display:block;}
+  .sync-dot.ok{background:#22c55e;}
+  .sync-dot.pending{background:#f59e0b;}
+  .sync-dot.err{background:#ef4444;}
   .icon-btn:active{transform:scale(.94);}
   .icon-btn svg{width:23px;height:23px;}
 
@@ -166,7 +175,15 @@
     display:flex;align-items:center;gap:12px;
   }
   .btn-soft svg{width:22px;height:22px;flex-shrink:0;color:var(--accent);}
-  .btn-soft small{display:block;font-weight:500;color:var(--muted);font-size:.8rem;margin-top:1px;}
+  .btn-soft small{display:block;font-weight:500;color:var(--muted);font-size:.8rem;margin-top:1px;line-height:1.35;}
+  .sync-box{
+    display:flex;align-items:flex-start;gap:10px;padding:13px 14px;border-radius:16px;
+    background:var(--card-2);font-size:.9rem;font-weight:600;line-height:1.4;margin-bottom:14px;
+  }
+  .sync-box .dot{width:11px;height:11px;border-radius:50%;margin-top:5px;flex-shrink:0;background:var(--muted);}
+  .sync-box.ok .dot{background:#22c55e;}
+  .sync-box.pending .dot{background:#f59e0b;}
+  .sync-box.err .dot{background:#ef4444;}
   .btn-danger{
     width:100%;min-height:52px;padding:12px 16px;border-radius:16px;
     border:1.5px solid color-mix(in srgb,var(--red) 35%,transparent);
@@ -330,8 +347,9 @@
     <span class="brand-sub">Juan Carlos</span>
   </div>
   <div class="top-actions">
-    <button class="icon-btn" id="btn-backup" aria-label="Sauvegarde et export" title="Sauvegarde et export">
+    <button class="icon-btn" id="btn-backup" aria-label="Sauvegarde, export et synchronisation" title="Sauvegarde, export et synchronisation">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+      <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
     </button>
     <button class="icon-btn" id="btn-theme" aria-label="Changer de thème" title="Mode sombre / clair">
       <svg id="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
@@ -374,6 +392,7 @@
 const SEED = {"exercises":[{"id":"squat","name":"Squat","type":"Barre libre","perSide":true,"bar":20,"order":1},{"id":"presse","name":"Presse à cuisses","type":"Machine","perSide":true,"bar":0,"order":2},{"id":"buste-cable","name":"Buste câble","type":"Câble","perSide":true,"bar":0,"order":3},{"id":"mollets","name":"Mollets","type":"Machine","perSide":true,"bar":0,"order":4},{"id":"dos","name":"Dos (tirage)","type":"Machine","perSide":false,"bar":0,"order":5},{"id":"ext-jambe","name":"Extension de jambe","type":"Machine","perSide":false,"bar":0,"order":6},{"id":"rear-kick","name":"rear kick","type":"Machine","perSide":false,"bar":0,"order":6},{"id":"flex-jambe","name":"Flexion de jambe","type":"Machine","perSide":false,"bar":0,"order":7},{"id":"leg-extension","name":"Leg extension","type":"Machine","perSide":false,"bar":0,"order":7},{"id":"leg-press-cable","name":"leg press câble","type":"Machine","perSide":false,"bar":0,"order":8},{"id":"multi-hip","name":"Multi Hip","type":"Machine","perSide":false,"bar":0,"order":11},{"id":"squat-bulgare","name":"squat bulgare","type":"Machine","perSide":true,"bar":5,"order":12},{"id":"squat-bell","name":"squat bell","type":"Machine","perSide":true,"bar":0,"order":13},{"id":"ischios-leg-curl","name":"ischios leg curl","type":"Machine","perSide":false,"bar":0,"order":14}],"entries":[{"id":"e1","date":"2026-10-21","exerciseId":"squat","charge":25,"perSide":true,"bar":20,"total":70,"sets":3,"reps":8,"rir":null,"amplitude":"complète, jusqu'en bas","note":null,"createdAt":"2026-10-14T19:46:40","updatedAt":"2026-10-22T22:49:10"},{"id":"e2","date":"2026-10-21","exerciseId":"presse","charge":60,"perSide":true,"bar":0,"total":120,"sets":4,"reps":8,"rir":null,"amplitude":"complète","note":null,"createdAt":"2026-10-14T19:47:40","updatedAt":"2026-10-22T22:49:10"},{"id":"e3","date":"2026-10-21","exerciseId":"buste-cable","charge":5,"perSide":true,"bar":0,"total":10,"sets":3,"reps":30,"rir":null,"amplitude":null,"note":null,"createdAt":"2026-10-14T19:48:40","updatedAt":"2026-10-22T22:49:10"},{"id":"e4","date":"2026-10-21","exerciseId":"mollets","charge":20,"perSide":true,"bar":0,"total":40,"sets":4,"reps":8,"rir":null,"amplitude":null,"note":null,"createdAt":"2026-10-14T19:49:40","updatedAt":"2026-10-22T22:49:10"},{"id":"e5","date":"2026-10-21","exerciseId":"dos","charge":30,"perSide":false,"bar":0,"total":30,"sets":4,"reps":12,"rir":null,"amplitude":null,"note":null,"createdAt":"2026-10-14T19:50:40","updatedAt":"2026-10-22T22:49:10"},{"id":"pv5jha57i1582lwocu98","date":"2026-10-27","exerciseId":"rear-kick","charge":60,"perSide":false,"bar":0,"total":60,"sets":3,"reps":8,"rir":null,"amplitude":"complète","note":"très bien ","createdAt":"2026-10-27T19:33:01","updatedAt":"2026-10-27T19:33:01"},{"id":"iwo6ou59iw1bzms3wwh0","date":"2026-10-27","exerciseId":"presse","charge":80,"perSide":true,"bar":0,"total":160,"sets":4,"reps":8,"rir":null,"amplitude":"complète","note":"dure la dernière de la dernière ","createdAt":"2026-10-27T19:38:56","updatedAt":"2026-10-27T19:38:56"},{"id":"76y3q489ig3rdji67i9n","date":"2026-10-27","exerciseId":"leg-extension","charge":30,"perSide":false,"bar":0,"total":30,"sets":4,"reps":8,"rir":null,"amplitude":"complète","note":"très bien ","createdAt":"2026-10-27T19:49:19","updatedAt":"2026-10-27T19:49:19"},{"id":"3m40g4rzr0y1qsdrzp2n","date":"2026-10-27","exerciseId":"mollets","charge":30,"perSide":true,"bar":0,"total":60,"sets":4,"reps":8,"rir":null,"amplitude":"complète","note":"très bien ","createdAt":"2026-10-27T19:57:49","updatedAt":"2026-10-27T19:57:49"},{"id":"pnpomzlu1ix0sx3f5s5w","date":"2026-10-30","exerciseId":"leg-press-cable","charge":100,"perSide":false,"bar":0,"total":100,"sets":3,"reps":8,"rir":null,"amplitude":"complète","note":null,"createdAt":"2026-10-30T13:27:12","updatedAt":"2026-10-30T13:27:11"},{"id":"rxv1dvbquu4qyw4tit5a","date":"2026-11-03","exerciseId":"presse","charge":75,"perSide":true,"bar":0,"total":150,"sets":4,"reps":8,"rir":null,"amplitude":"complète","note":"progressif 40, puis 60, puis 80 et dernière en 80.","createdAt":"2026-11-03T18:18:14","updatedAt":"2026-11-03T18:18:15"},{"id":"0ipxmn1z3ohb8ltl03g7","date":"2026-11-03","exerciseId":"rear-kick","charge":60,"perSide":false,"bar":0,"total":60,"sets":4,"reps":8,"rir":null,"amplitude":"complète","note":"bien","createdAt":"2026-11-03T18:30:35","updatedAt":"2026-11-03T18:30:35"},{"id":"664y1gtz2gh1ql6w2zs2","date":"2026-11-03","exerciseId":"leg-extension","charge":30,"perSide":false,"bar":0,"total":30,"sets":4,"reps":8,"rir":4,"amplitude":"complète","note":"très bien ","createdAt":"2026-11-03T18:38:32","updatedAt":"2026-11-03T18:38:32"},{"id":"dfeh8nsl50qbeij5olck","date":"2026-11-03","exerciseId":"mollets","charge":30,"perSide":true,"bar":0,"total":60,"sets":4,"reps":8,"rir":3,"amplitude":"complète","note":"très bien","createdAt":"2026-11-03T18:48:33","updatedAt":"2026-11-03T18:48:33"},{"id":"l527ohaa7h4cwppe7vz7","date":"2026-11-03","exerciseId":"multi-hip","charge":40,"perSide":false,"bar":0,"total":40,"sets":6,"reps":12,"rir":5,"amplitude":"complète","note":"1 tour de 8 reps par angle ","createdAt":"2026-11-03T18:57:25","updatedAt":"2026-11-03T18:57:26"},{"id":"l9a72200o0g92wmuo2cl","date":"2026-11-09","exerciseId":"presse","charge":80,"perSide":true,"bar":0,"total":160,"sets":4,"reps":8,"rir":2.3,"amplitude":"complète","note":"très bien ","createdAt":"2026-11-09T12:29:16","updatedAt":"2026-11-09T12:29:16"},{"id":"ow3mnvqr75jaicg4q4ac","date":"2026-11-09","exerciseId":"leg-extension","charge":32.5,"perSide":false,"bar":0,"total":32.5,"sets":4,"reps":9,"rir":2,"amplitude":"complète","note":"bien","createdAt":"2026-11-09T12:33:32","updatedAt":"2026-11-09T12:33:32"},{"id":"hc7ywkgkpebf5dagiebi","date":"2026-11-09","exerciseId":"squat-bulgare","charge":30,"perSide":true,"bar":5,"total":65,"sets":4,"reps":8,"rir":2,"amplitude":"complète","note":"bien 8 par jambe ","createdAt":"2026-11-09T13:40:23","updatedAt":"2026-11-09T13:40:22"},{"id":"n4xp5luo72kysqsfd4az","date":"2026-11-09","exerciseId":"mollets","charge":35,"perSide":true,"bar":0,"total":70,"sets":4,"reps":8,"rir":2,"amplitude":"complète","note":null,"createdAt":"2026-11-09T13:40:48","updatedAt":"2026-11-09T13:40:48"},{"id":"tsyvh4juz4vjj472we3a","date":"2026-11-13","exerciseId":"presse","charge":80,"perSide":true,"bar":0,"total":160,"sets":4,"reps":8,"rir":3,"amplitude":"complète","note":"très bien ","createdAt":"2026-11-13T13:15:20","updatedAt":"2026-11-13T13:15:21"},{"id":"7rekd10fzk3n2jxh6sed","date":"2026-11-13","exerciseId":"squat-bulgare","charge":30,"perSide":true,"bar":5,"total":65,"sets":4,"reps":8,"rir":2,"amplitude":"complète","note":"très bien ","createdAt":"2026-11-13T13:30:59","updatedAt":"2026-11-13T13:31:00"},{"id":"jtpkupuieglmelk1gjnt","date":"2026-11-13","exerciseId":"leg-extension","charge":32.5,"perSide":false,"bar":0,"total":32.5,"sets":4,"reps":8,"rir":3,"amplitude":"complète","note":"très très bien ","createdAt":"2026-11-13T13:41:00","updatedAt":"2026-11-13T13:41:01"},{"id":"pd5ypj80f7xgz0wo1l36","date":"2026-11-17","exerciseId":"presse","charge":90,"perSide":true,"bar":0,"total":180,"sets":4,"reps":7,"rir":3,"amplitude":"complète","note":null,"createdAt":"2026-11-17T19:06:41","updatedAt":"2026-11-17T19:06:42"},{"id":"mlfgqr7ydered7d4vjlk","date":"2026-11-17","exerciseId":"squat-bell","charge":50,"perSide":true,"bar":0,"total":100,"sets":4,"reps":7,"rir":3,"amplitude":"complète","note":null,"createdAt":"2026-11-17T19:37:15","updatedAt":"2026-11-17T19:37:16"},{"id":"51blroxi5pkcpxy9ca36","date":"2026-11-21","exerciseId":"presse","charge":90,"perSide":true,"bar":0,"total":180,"sets":4,"reps":8,"rir":null,"amplitude":"complète","note":null,"createdAt":"2026-11-21T17:20:36","updatedAt":"2026-11-21T17:20:36"},{"id":"oks55s6no7wk9am4mjn5","date":"2026-11-21","exerciseId":"squat-bulgare","charge":35,"perSide":true,"bar":5,"total":75,"sets":4,"reps":7,"rir":null,"amplitude":"complète","note":null,"createdAt":"2026-11-21T17:21:00","updatedAt":"2026-11-21T17:21:01"},{"id":"q4qoscjljklxktj9o0b4","date":"2026-11-21","exerciseId":"ischios-leg-curl","charge":32.5,"perSide":false,"bar":0,"total":32.5,"sets":4,"reps":7,"rir":2,"amplitude":"complète","note":null,"createdAt":"2026-11-21T17:25:25","updatedAt":"2026-11-21T17:25:25"},{"id":"yzwuf1vew5yota4uo0av","date":"2026-11-21","exerciseId":"leg-extension","charge":37.5,"perSide":false,"bar":0,"total":37.5,"sets":4,"reps":7,"rir":2,"amplitude":"complète","note":null,"createdAt":"2026-11-21T17:32:52","updatedAt":"2026-11-21T17:32:52"},{"id":"512lc7jbcxglg1bhlrv4","date":"2026-11-21","exerciseId":"mollets","charge":35,"perSide":true,"bar":0,"total":70,"sets":4,"reps":7,"rir":2,"amplitude":"complète","note":null,"createdAt":"2026-11-23T19:17:02","updatedAt":"2026-11-23T19:17:02"},{"id":"p1fblvzh2jjdrv863uhc","date":"2026-11-23","exerciseId":"presse","charge":100,"perSide":true,"bar":0,"total":200,"sets":4,"reps":5,"rir":2,"amplitude":"complète","note":null,"createdAt":"2026-11-23T19:07:06","updatedAt":"2026-11-23T19:07:06"},{"id":"24whd2zfvdyfbuohavj7","date":"2026-11-23","exerciseId":"squat-bulgare","charge":40,"perSide":true,"bar":5,"total":85,"sets":4,"reps":5,"rir":2,"amplitude":"complète","note":null,"createdAt":"2026-11-23T19:07:23","updatedAt":"2026-11-23T19:07:23"},{"id":"q4x3f1l1pi2emk2m0ivr","date":"2026-11-23","exerciseId":"ischios-leg-curl","charge":35,"perSide":false,"bar":0,"total":35,"sets":4,"reps":5,"rir":2,"amplitude":"complète","note":null,"createdAt":"2026-11-23T19:25:56","updatedAt":"2026-11-23T19:25:56"},{"id":"glwxlf1kpfwkb3sd8dqt","date":"2026-11-23","exerciseId":"mollets","charge":35,"perSide":true,"bar":0,"total":70,"sets":4,"reps":6,"rir":2,"amplitude":"complète","note":null,"createdAt":"2026-11-23T19:26:17","updatedAt":"2026-11-23T19:26:17"},{"id":"7ym4534hqf9gnn1qdp6z","date":"2026-11-23","exerciseId":"leg-extension","charge":40,"perSide":false,"bar":0,"total":40,"sets":4,"reps":6,"rir":2,"amplitude":"complète","note":null,"createdAt":"2026-11-23T19:33:47","updatedAt":"2026-11-23T19:33:47"},{"id":"6k2vvbwogdzusfcuto28","date":"2026-11-28","exerciseId":"presse","charge":100,"perSide":true,"bar":0,"total":200,"sets":4,"reps":5,"rir":1,"amplitude":"complète","note":"après 3h velo","createdAt":"2026-11-28T13:20:49","updatedAt":"2026-11-28T13:20:49"},{"id":"98ie57386m9j9qhi32e3","date":"2026-11-28","exerciseId":"squat-bulgare","charge":40,"perSide":true,"bar":5,"total":85,"sets":4,"reps":5,"rir":1,"amplitude":null,"note":null,"createdAt":"2026-11-28T13:43:04","updatedAt":"2026-11-28T13:43:03"},{"id":"sme6i3w2a8qu1zm5jzu4","date":"2026-11-28","exerciseId":"ischios-leg-curl","charge":35,"perSide":false,"bar":0,"total":35,"sets":4,"reps":5,"rir":1,"amplitude":"complète","note":null,"createdAt":"2026-12-05T19:08:40","updatedAt":"2026-12-05T19:08:40"},{"id":"833ou8d251n6026rfvit","date":"2026-11-28","exerciseId":"mollets","charge":35,"perSide":true,"bar":0,"total":70,"sets":4,"reps":6,"rir":1,"amplitude":"complète","note":null,"createdAt":"2026-12-05T19:10:24","updatedAt":"2026-12-05T19:10:24"},{"id":"8c69e0z6psmth1ngn3vw","date":"2026-12-01","exerciseId":"squat-bulgare","charge":45,"perSide":true,"bar":5,"total":95,"sets":4,"reps":5,"rir":1,"amplitude":"complète","note":"très bien ","createdAt":"2026-12-01T14:08:02","updatedAt":"2026-12-01T14:08:02"},{"id":"t4sqyo3vypuj9l9st09d","date":"2026-12-01","exerciseId":"presse","charge":110,"perSide":true,"bar":0,"total":220,"sets":4,"reps":5,"rir":1,"amplitude":"partielle","note":null,"createdAt":"2026-12-01T14:13:38","updatedAt":"2026-12-01T14:13:38"},{"id":"oq2lfkw1yc1v3psmd682","date":"2026-12-01","exerciseId":"ischios-leg-curl","charge":37.2,"perSide":false,"bar":0,"total":37.2,"sets":4,"reps":4,"rir":1,"amplitude":"complète","note":null,"createdAt":"2026-12-01T14:24:06","updatedAt":"2026-12-01T14:24:06"},{"id":"3pgnd19ublkw0j8d7in9","date":"2026-12-01","exerciseId":"leg-extension","charge":45,"perSide":false,"bar":0,"total":45,"sets":4,"reps":5,"rir":2,"amplitude":"complète","note":"très très bien ","createdAt":"2026-12-01T14:33:12","updatedAt":"2026-12-01T14:33:12"},{"id":"g5f4jcjgt72z7eqxd3rz","date":"2026-12-01","exerciseId":"mollets","charge":40,"perSide":true,"bar":0,"total":80,"sets":4,"reps":4,"rir":1,"amplitude":"partielle","note":null,"createdAt":"2026-12-05T19:06:37","updatedAt":"2026-12-05T19:06:36"},{"id":"cn7k90wjevsuq33drz4o","date":"2026-12-05","exerciseId":"presse","charge":110,"perSide":true,"bar":0,"total":220,"sets":4,"reps":5,"rir":1,"amplitude":"complète","note":null,"createdAt":"2026-12-05T18:32:41","updatedAt":"2026-12-05T18:32:41"},{"id":"8swo9x4q5q7eil65umg5","date":"2026-12-05","exerciseId":"squat-bulgare","charge":45,"perSide":true,"bar":5,"total":95,"sets":4,"reps":5,"rir":1,"amplitude":"complète","note":null,"createdAt":"2026-12-05T18:44:16","updatedAt":"2026-12-05T18:44:15"},{"id":"zx1gka95w7eerwsq9vde","date":"2026-12-05","exerciseId":"ischios-leg-curl","charge":37.2,"perSide":false,"bar":0,"total":37.2,"sets":4,"reps":5,"rir":1,"amplitude":"complète","note":"très très très bien ","createdAt":"2026-12-05T18:56:01","updatedAt":"2026-12-05T18:56:00"},{"id":"upmdna29bxggkgbwkrmm","date":"2026-12-05","exerciseId":"leg-extension","charge":45,"perSide":false,"bar":0,"total":45,"sets":4,"reps":5,"rir":1,"amplitude":"complète","note":null,"createdAt":"2026-12-05T18:57:18","updatedAt":"2026-12-05T18:57:17"},{"id":"9m0hrho5ami9ri9j0l87","date":"2026-12-05","exerciseId":"mollets","charge":40,"perSide":true,"bar":0,"total":80,"sets":4,"reps":4,"rir":1,"amplitude":"partielle","note":null,"createdAt":"2026-12-05T19:05:58","updatedAt":"2026-12-05T19:05:58"},{"id":"ec7v1yt3lbspbcmkcfnn","date":"2026-12-11","exerciseId":"presse","charge":120,"perSide":true,"bar":0,"total":240,"sets":4,"reps":5,"rir":1,"amplitude":"complète","note":"très bien ","createdAt":"2026-12-11T13:21:02","updatedAt":"2026-12-11T13:21:01"},{"id":"es3813p323hxobrtu0mo","date":"2026-12-11","exerciseId":"squat-bulgare","charge":50,"perSide":true,"bar":5,"total":105,"sets":4,"reps":4,"rir":1,"amplitude":"complète","note":"très bien ","createdAt":"2026-12-11T13:21:27","updatedAt":"2026-12-11T13:21:27"},{"id":"zb3t1qd3sa0uhv30cu6a","date":"2026-12-11","exerciseId":"ischios-leg-curl","charge":42.5,"perSide":false,"bar":0,"total":42.5,"sets":4,"reps":4,"rir":0,"amplitude":"complète","note":null,"createdAt":"2026-12-11T13:40:22","updatedAt":"2026-12-11T13:40:22"},{"id":"oqx5yifhwdlxdu4cf9u1","date":"2026-12-11","exerciseId":"mollets","charge":45,"perSide":true,"bar":0,"total":90,"sets":4,"reps":4,"rir":0,"amplitude":"complète","note":null,"createdAt":"2026-12-11T13:44:43","updatedAt":"2026-12-11T13:44:43"},{"id":"n9lwt20j2ly5hubxw96i","date":"2026-12-11","exerciseId":"leg-extension","charge":50,"perSide":false,"bar":0,"total":50,"sets":4,"reps":4,"rir":1,"amplitude":"complète","note":null,"createdAt":"2026-12-11T13:54:08","updatedAt":"2026-12-11T13:54:08"},{"id":"juyap334sum0umkd7lnx","date":"2026-12-13","exerciseId":"presse","charge":120,"perSide":true,"bar":0,"total":240,"sets":4,"reps":5,"rir":1,"amplitude":"complète","note":null,"createdAt":"2026-12-13T14:01:10","updatedAt":"2026-12-13T14:01:10"},{"id":"e7n4ygl0ndcagg1pmd6z","date":"2026-12-13","exerciseId":"squat-bulgare","charge":50,"perSide":true,"bar":5,"total":105,"sets":4,"reps":4,"rir":1,"amplitude":"complète","note":"très très bien ","createdAt":"2026-12-13T14:01:43","updatedAt":"2026-12-13T14:01:42"},{"id":"703xqmvb3bbh4dpzzs8n","date":"2026-12-13","exerciseId":"ischios-leg-curl","charge":42.5,"perSide":false,"bar":0,"total":42.5,"sets":4,"reps":4,"rir":1,"amplitude":"complète","note":"ça devient dure à la fin ","createdAt":"2026-12-13T14:18:03","updatedAt":"2026-12-13T14:18:03"},{"id":"3pf5efnjhask5o6grlq2","date":"2026-12-13","exerciseId":"mollets","charge":45,"perSide":true,"bar":0,"total":90,"sets":4,"reps":4,"rir":null,"amplitude":null,"note":null,"createdAt":"2026-12-18T13:52:01","updatedAt":"2026-12-18T13:52:01"},{"id":"rl6i9tt5jcvrrpa27h8j","date":"2026-12-13","exerciseId":"leg-extension","charge":50,"perSide":false,"bar":0,"total":50,"sets":4,"reps":4,"rir":null,"amplitude":"complète","note":null,"createdAt":"2026-12-18T13:52:47","updatedAt":"2026-12-18T13:52:47"},{"id":"40nx2x7lskf9v9xlikbb","date":"2026-12-18","exerciseId":"presse","charge":130,"perSide":true,"bar":0,"total":260,"sets":4,"reps":4,"rir":0,"amplitude":"complète","note":null,"createdAt":"2026-12-18T13:20:10","updatedAt":"2026-12-18T13:20:10"},{"id":"d5eq88x7e28uhq6ra4uv","date":"2026-12-18","exerciseId":"squat-bulgare","charge":55,"perSide":true,"bar":5,"total":115,"sets":4,"reps":4,"rir":null,"amplitude":"complète","note":"bien ","createdAt":"2026-12-18T13:36:06","updatedAt":"2026-12-18T13:36:06"},{"id":"6xn2xs3jxgmauo1tl8zq","date":"2026-12-18","exerciseId":"ischios-leg-curl","charge":45,"perSide":false,"bar":0,"total":45,"sets":4,"reps":3,"rir":0,"amplitude":"difficile","note":"dure","createdAt":"2026-12-18T13:44:08","updatedAt":"2026-12-18T13:44:08"},{"id":"497o2yag2efrn3g4j5ur","date":"2026-12-18","exerciseId":"mollets","charge":50,"perSide":true,"bar":0,"total":100,"sets":4,"reps":3,"rir":0,"amplitude":"difficile","note":null,"createdAt":"2026-12-18T13:51:22","updatedAt":"2026-12-18T13:51:22"},{"id":"v9biw425bcabbj9fnw9l","date":"2026-12-18","exerciseId":"leg-extension","charge":55,"perSide":false,"bar":0,"total":55,"sets":4,"reps":4,"rir":1,"amplitude":"complète","note":null,"createdAt":"2026-12-18T13:59:28","updatedAt":"2026-12-18T13:59:28"}]};
 
 const STORAGE_KEY = 'carnet-muscu-v1';
+const SYNC_KEY = 'carnet-muscu-sync-v1';
 const THEME_KEY = 'carnet-muscu-theme';
 const TYPES = ['Machine','Barre libre','Câble'];
 const AMPLITUDES = ['complète','partielle','difficile',"complète, jusqu'en bas"];
@@ -473,9 +492,21 @@ function loadState(){
   return normalizeState(clone(SEED));
 }
 let state = loadState();
+let syncCfg = loadSyncConfig();
+let syncing = false;
+let dataRev = 0;
+let syncTimer = null;
+
 function saveState(){
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   catch(err){ toast('Stockage du téléphone indisponible'); }
+  dataRev++;
+  if(syncCfg.url && syncCfg.token){
+    syncCfg.pending = true;
+    saveSyncConfig();
+    updateSyncUi();
+    scheduleSync(900);
+  }
 }
 
 function exById(id){ return state.exercises.find(e => e.id === id) || null; }
@@ -1226,6 +1257,7 @@ function openBackupModal(){
     '<div class="sheet-head"><h2>Sauvegarde &amp; export</h2>' + SHEET_CLOSE_BTN + '</div>' +
     '<p class="hint" style="margin-bottom:14px;">' + state.entries.length + ' entrée' + (state.entries.length > 1 ? 's' : '') + ' · ' + state.exercises.length + ' exercice' + (state.exercises.length > 1 ? 's' : '') + (lastDate ? ' · dernière séance le ' + esc(dateLong(lastDate).replace(/^./, c => c.toLowerCase())) : '') + '</p>' +
     '<div class="stack">' +
+      '<button type="button" class="btn-soft" id="bk-sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0113.7-5.6L20 8"/><path d="M20 4v4h-4"/><path d="M20 12a8 8 0 01-13.7 5.6L4 16"/><path d="M4 20v-4h4"/></svg><span>Synchro Google Sheets<small id="bk-sync-sub">' + esc(syncStatusInfo().subtitle) + '</small></span></button>' +
       '<button type="button" class="btn-soft" id="bk-json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span>Sauvegarde complète (JSON)<small>Réimportable dans l\'app</small></span></button>' +
       '<button type="button" class="btn-soft" id="bk-csv-e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Entrées en CSV<small>Pour le tableur / Google Sheets</small></span></button>' +
       '<button type="button" class="btn-soft" id="bk-csv-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Exercices en CSV<small>Catalogue et statistiques</small></span></button>' +
@@ -1234,6 +1266,7 @@ function openBackupModal(){
     '<p class="note-card" style="margin-top:14px;">Tout est stocké sur ce téléphone, même sans connexion. Pense à exporter une sauvegarde JSON de temps en temps.</p>';
 
   openModal(body, (sheet, close) => {
+    sheet.querySelector('#bk-sync').addEventListener('click', () => { openSyncModal(); });
     sheet.querySelector('#bk-json').addEventListener('click', () => { exportJSON(); });
     sheet.querySelector('#bk-csv-e').addEventListener('click', () => { exportEntriesCSV(); });
     sheet.querySelector('#bk-csv-x').addEventListener('click', () => { exportExercisesCSV(); });
@@ -1271,6 +1304,201 @@ document.getElementById('import-file').addEventListener('change', ev => {
 });
 
 /* ============================================================
+   SYNCHRO GOOGLE SHEETS
+   ============================================================ */
+function loadSyncConfig(){
+  const defaults = {url:'', token:'', lastSyncAt:null, pending:false, lastError:null};
+  try{
+    const raw = localStorage.getItem(SYNC_KEY);
+    if(raw){
+      const p = JSON.parse(raw);
+      if(p && typeof p === 'object'){
+        return {
+          url: typeof p.url === 'string' ? p.url : '',
+          token: typeof p.token === 'string' ? p.token : '',
+          lastSyncAt: p.lastSyncAt || null,
+          pending: !!p.pending,
+          lastError: p.lastError || null
+        };
+      }
+    }
+  }catch(e){}
+  return defaults;
+}
+function saveSyncConfig(){
+  try{ localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg)); }catch(e){}
+}
+function syncConfigured(){ return !!(syncCfg.url && syncCfg.token); }
+
+function relTime(iso){
+  if(!iso) return '';
+  const t = new Date(iso).getTime();
+  if(!isFinite(t)) return '';
+  const diff = Date.now() - t;
+  if(diff < 0) return 'à l\'instant';
+  const sec = Math.floor(diff / 1000);
+  if(sec < 60) return 'à l\'instant';
+  const min = Math.floor(sec / 60);
+  if(min < 60) return 'il y a ' + min + ' min';
+  const h = Math.floor(min / 60);
+  if(h < 24) return 'il y a ' + h + ' h';
+  const d = new Date(t);
+  return 'le ' + pad2(d.getDate()) + '/' + pad2(d.getMonth()+1) + ' à ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+
+function syncStatusInfo(){
+  if(!syncConfigured()){
+    return {cls:'', dot:'', label:'Non configurée', subtitle:'Non configurée — appuyer pour configurer'};
+  }
+  if(syncing){
+    return {cls:'pending', dot:'pending', label:'Synchronisation en cours…', subtitle:'Synchronisation en cours…'};
+  }
+  if(typeof navigator !== 'undefined' && navigator.onLine === false && syncCfg.pending){
+    return {cls:'pending', dot:'pending', label:'Hors-ligne — en attente d\'Internet', subtitle:'Hors-ligne — en attente d\'Internet'};
+  }
+  if(syncCfg.lastError){
+    return {cls:'err', dot:'err', label:'Erreur : ' + syncCfg.lastError, subtitle:'Erreur — ' + syncCfg.lastError};
+  }
+  if(syncCfg.pending){
+    return {cls:'pending', dot:'pending', label:'En attente de synchronisation…', subtitle:'En attente de synchronisation…'};
+  }
+  return {cls:'ok', dot:'ok', label:'À jour · dernière synchro ' + relTime(syncCfg.lastSyncAt), subtitle:'À jour · ' + relTime(syncCfg.lastSyncAt)};
+}
+
+function updateSyncUi(){
+  const info = syncStatusInfo();
+  const dot = document.getElementById('sync-dot');
+  if(dot) dot.className = 'sync-dot' + (syncConfigured() ? ' on' : '') + (info.dot ? ' ' + info.dot : '');
+  const box = document.getElementById('sync-status-box');
+  if(box){
+    box.className = 'sync-box ' + info.cls;
+    box.innerHTML = '<span class="dot"></span><span>' + esc(info.label) + '</span>';
+  }
+  const sub = document.getElementById('bk-sync-sub');
+  if(sub) sub.textContent = info.subtitle;
+}
+
+function scheduleSync(delay){
+  if(!syncConfigured()) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { syncNow(false); }, delay == null ? 900 : delay);
+}
+
+async function syncNow(manual){
+  if(!syncConfigured()){
+    if(manual) toast('Configure la synchro (URL + jeton)');
+    return false;
+  }
+  if(syncing){
+    if(manual) toast('Synchro déjà en cours…');
+    return false;
+  }
+  if(typeof navigator !== 'undefined' && navigator.onLine === false){
+    if(manual) toast('Hors-ligne — synchro en attente');
+    updateSyncUi();
+    return false;
+  }
+  syncing = true;
+  const startRev = dataRev;
+  syncCfg.lastError = null;
+  updateSyncUi();
+  try{
+    const payload = {
+      token: syncCfg.token,
+      app: 'Carnet Muscu',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      exercises: state.exercises,
+      entries: state.entries
+    };
+    const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 20000) : null;
+    let res;
+    try{
+      res = await fetch(syncCfg.url, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        body: JSON.stringify(payload),
+        signal: controller ? controller.signal : undefined
+      });
+    }finally{
+      if(timer) clearTimeout(timer);
+    }
+    const text = await res.text();
+    let data = null;
+    try{ data = JSON.parse(text); }catch(e){}
+    if(!data || !data.ok){
+      throw new Error((data && data.error) || ('Réponse du serveur invalide (HTTP ' + res.status + ')'));
+    }
+    syncCfg.lastSyncAt = new Date().toISOString();
+    syncCfg.lastError = null;
+    syncCfg.pending = (startRev !== dataRev);
+    saveSyncConfig();
+    if(manual) toast('Synchro Google Sheets ✓');
+    if(syncCfg.pending) scheduleSync(700);
+    return true;
+  }catch(err){
+    let msg;
+    if(err && err.name === 'AbortError') msg = 'délai dépassé';
+    else if(err instanceof TypeError) msg = 'script injoignable (réseau ou déploiement)';
+    else msg = (err && err.message) || 'erreur réseau';
+    syncCfg.lastError = msg;
+    syncCfg.pending = true;
+    saveSyncConfig();
+    if(manual) toast('Synchro échouée : ' + msg);
+    return false;
+  }finally{
+    syncing = false;
+    updateSyncUi();
+  }
+}
+
+function openSyncModal(){
+  const body =
+    '<div class="sheet-head"><h2>Synchro Google Sheets</h2>' + SHEET_CLOSE_BTN + '</div>' +
+    '<div class="sync-box" id="sync-status-box"><span class="dot"></span><span></span></div>' +
+    '<div class="stack">' +
+      '<div class="field"><label for="s-url">URL du script (…/exec)</label><input type="url" id="s-url" class="input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(syncCfg.url) + '"></div>' +
+      '<div class="field"><label for="s-token">Jeton secret</label><input type="text" id="s-token" class="input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="le même que dans Code.gs" value="' + esc(syncCfg.token) + '"></div>' +
+      '<button type="button" class="btn-primary" id="s-save">Enregistrer et synchroniser</button>' +
+      (syncConfigured() ? '<button type="button" class="btn-ghost" id="s-now">Synchroniser maintenant</button>' : '') +
+      (syncConfigured() ? '<button type="button" class="btn-ghost" id="s-disable">Désactiver la synchro</button>' : '') +
+    '</div>' +
+    '<p class="note-card" style="margin-top:14px;">Les données restent d\'abord sur le téléphone, même hors-ligne. Dès qu\'Internet est disponible, l\'app envoie une photo complète des données vers les onglets <b>Carnet_*</b> du Sheet. Mise en place détaillée : <b>apps-script/README.md</b>.</p>';
+
+  openModal(body, (sheet, close) => {
+    updateSyncUi();
+    sheet.querySelector('#s-save').addEventListener('click', async () => {
+      const url = sheet.querySelector('#s-url').value.trim();
+      const token = sheet.querySelector('#s-token').value.trim();
+      const urlOk = /^https:\/\//i.test(url) || /^http:\/\/localhost(:\d+)?\//i.test(url);
+      if(!url || !urlOk) return toast('URL invalide (elle doit commencer par https://)');
+      if(!token) return toast('Saisis le jeton secret');
+      syncCfg.url = url;
+      syncCfg.token = token;
+      syncCfg.lastError = null;
+      syncCfg.pending = true;
+      saveSyncConfig();
+      updateSyncUi();
+      await syncNow(true);
+      updateSyncUi();
+    });
+    const nowBtn = sheet.querySelector('#s-now');
+    if(nowBtn) nowBtn.addEventListener('click', async () => { await syncNow(true); });
+    const dis = sheet.querySelector('#s-disable');
+    if(dis) dis.addEventListener('click', () => {
+      syncCfg = {url:'', token:'', lastSyncAt:null, pending:false, lastError:null};
+      clearTimeout(syncTimer);
+      saveSyncConfig();
+      updateSyncUi();
+      close();
+      toast('Synchro désactivée');
+    });
+  });
+}
+
+/* ============================================================
    NAVIGATION & DÉMARRAGE
    ============================================================ */
 function render(){
@@ -1296,6 +1524,17 @@ document.querySelectorAll('.tab').forEach(tab => {
 });
 
 render();
+updateSyncUi();
+
+window.addEventListener('online', () => {
+  updateSyncUi();
+  if(syncConfigured()) syncNow(false);
+});
+window.addEventListener('offline', () => { updateSyncUi(); });
+document.addEventListener('visibilitychange', () => {
+  if(!document.hidden && syncConfigured() && syncCfg.pending) scheduleSync(400);
+});
+if(syncConfigured()) scheduleSync(1200);
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', () => {

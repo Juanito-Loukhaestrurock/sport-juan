@@ -1,4 +1,4 @@
-const CACHE = 'carnet-muscu-v1';
+const CACHE = 'carnet-muscu-v2';
 const ASSETS = [
   './',
   './index.html',
