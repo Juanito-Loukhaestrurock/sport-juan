@@ -18,6 +18,7 @@ export/import JSON et CSV (pour le tableur).
 - Sauvegarde / export (bouton en haut à droite) : JSON complet, CSV entrées, CSV exercices, import JSON
 - **Synchro automatique Google Sheets** (onglets `Carnet_Entrées`, `Carnet_Exercices`, `Carnet_Séances`, `Carnet_Sync`) :
   mise en place dans [`apps-script/README.md`](apps-script/README.md) (script `apps-script/Code.gs`)
+- **Garmin Connect → `Garmin_Seances`** : script local `garmin/garmin_sync.py`, voir [`garmin/README.md`](garmin/README.md)
 
 **En ligne (GitHub Pages)** : https://juanito-loukhaestrurock.github.io/sport-juan/muscu/
 

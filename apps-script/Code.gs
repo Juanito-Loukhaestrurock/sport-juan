@@ -24,6 +24,7 @@ const T_ENTREES  = 'Carnet_Entrées';
 const T_EXOS     = 'Carnet_Exercices';
 const T_SEANCES  = 'Carnet_Séances';
 const T_SYNC     = 'Carnet_Sync';
+const T_GARMIN   = 'Garmin_Seances';
 
 /* ============================================================
    POINTS D'ENTRÉE WEB
@@ -53,6 +54,19 @@ function doPost(e) {
     if (!tokenValid_(payload.token)) return json_({ok: false, error: 'Jeton invalide'});
     if (payload.test === true) {
       return json_(Object.assign({ok: true, test: true}, readMeta_()));
+    }
+    if (Array.isArray(payload.garmin)) {
+      if (payload.garmin.length > 5000) return json_({ok: false, error: 'Trop de séances Garmin'});
+      lock.waitLock(20000);
+      const ssG = SpreadsheetApp.getActiveSpreadsheet();
+      const listG = buildGarmin_(payload.garmin);
+      writeGarmin_(ssG, listG);
+      return json_({
+        ok: true,
+        garmin: listG.length,
+        updatedAt: Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm:ssXXX"),
+        sheet: ssG.getUrl()
+      });
     }
     if (!Array.isArray(payload.exercises) || !Array.isArray(payload.entries)) {
       return json_({ok: false, error: 'Données invalides'});
@@ -322,6 +336,55 @@ function writeSeances_(ss, model) {
   });
   writeTable_(ss, T_SEANCES, headers, rows, {
     1: 'yyyy-mm-dd', 4: '#,##0.##', 5: '0.##', 6: '0.##', 7: '0.##'
+  });
+}
+
+function numOrBlank_(v) {
+  if (v == null || v === '') return '';
+  const n = Number(v);
+  return isFinite(n) ? n : '';
+}
+
+function buildGarmin_(raw) {
+  return raw
+    .filter(function (x) { return x && x.date; })
+    .map(function (x) {
+      return {
+        date: String(x.date).slice(0, 10),
+        start: x.start || '',
+        name: x.name || 'Musculation',
+        type: x.type || 'strength_training',
+        durationMin: numOrBlank_(x.durationMin),
+        avgHR: numOrBlank_(x.avgHR),
+        maxHR: numOrBlank_(x.maxHR),
+        calories: numOrBlank_(x.calories),
+        aerobicTE: numOrBlank_(x.aerobicTE),
+        anaerobicTE: numOrBlank_(x.anaerobicTE),
+        trainingLoad: numOrBlank_(x.trainingLoad),
+        activityId: x.activityId ? String(x.activityId) : ''
+      };
+    })
+    .sort(function (a, b) {
+      return a.date.localeCompare(b.date) || String(a.start).localeCompare(String(b.start));
+    });
+}
+
+function writeGarmin_(ss, list) {
+  const headers = [
+    'Date', 'Début', 'Nom', 'Type', 'Durée (min)', 'FC moyenne (bpm)', 'FC max (bpm)',
+    'Calories (kcal)', 'Effet aérobie', 'Effet anaérobie', 'Charge d\'entraînement', 'ID activité'
+  ];
+  const rows = list.map(function (g) {
+    return [
+      dateCell_(g.date),
+      g.start ? stampCell_(g.start) : '',
+      g.name, g.type, g.durationMin, g.avgHR, g.maxHR, g.calories,
+      g.aerobicTE, g.anaerobicTE, g.trainingLoad, g.activityId
+    ];
+  });
+  writeTable_(ss, T_GARMIN, headers, rows, {
+    1: 'yyyy-mm-dd', 2: 'yyyy-mm-dd hh:mm', 5: '#,##0.##', 6: '0', 7: '0',
+    8: '#,##0.##', 9: '0.0', 10: '0.0', 11: '0.0'
   });
 }
 
