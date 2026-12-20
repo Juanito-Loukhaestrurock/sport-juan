@@ -90,7 +90,8 @@ function doPost(e) {
    OUTILS
    ============================================================ */
 function tokenValid_(token) {
-  return String(token || '') === String(SYNC_TOKEN) && SYNC_TOKEN !== 'REMPLACER_PAR_VOTRE_JETON';
+  const expected = String(SYNC_TOKEN || '');
+  return expected.length >= 12 && String(token || '') === expected;
 }
 
 function json_(obj) {
