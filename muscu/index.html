@@ -1587,6 +1587,64 @@ async function syncNow(manual){
   }
 }
 
+async function restoreFromSheet(url, token){
+  const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 20000) : null;
+  let res;
+  try{
+    res = await fetch(url, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({token: token, action: 'restore'}),
+      signal: controller ? controller.signal : undefined
+    });
+  }catch(err){
+    const msg = (err && err.name === 'AbortError')
+      ? 'délai dépassé'
+      : (err instanceof TypeError ? 'script injoignable (réseau ou déploiement)' : ((err && err.message) || 'erreur réseau'));
+    toast('Restauration échouée : ' + msg);
+    return false;
+  }finally{
+    if(timer) clearTimeout(timer);
+  }
+  let data = null;
+  try{
+    const text = await res.text();
+    data = JSON.parse(text);
+  }catch(e){}
+  if(!data || !data.ok){
+    toast('Restauration échouée : ' + ((data && data.error) || ('réponse invalide (HTTP ' + res.status + ')')));
+    return false;
+  }
+  let restored;
+  try{
+    restored = normalizeState({exercises: data.exercises || [], entries: data.entries || []});
+  }catch(e){
+    toast('Restauration échouée : données illisibles');
+    return false;
+  }
+  if(!restored.entries.length){
+    toast('Le Sheet ne contient aucune entrée');
+    return false;
+  }
+  const ok = confirm('Remplacer les données du téléphone par ' + restored.entries.length + ' entrée' + (restored.entries.length > 1 ? 's' : '') + ' et ' + restored.exercises.length + ' exercice' + (restored.exercises.length > 1 ? 's' : '') + ' depuis le Sheet ?');
+  if(!ok) return false;
+  state = restored;
+  if(Array.isArray(data.garmin)){
+    garminData = normalizeGarmin(data.garmin);
+    saveGarminData();
+  }
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  dataRev++;
+  syncCfg.lastSyncAt = new Date().toISOString();
+  syncCfg.pending = false;
+  syncCfg.lastError = null;
+  saveSyncConfig();
+  updateSyncUi();
+  return true;
+}
+
 function openSyncModal(){
   const body =
     '<div class="sheet-head"><h2>Synchro Google Sheets</h2>' + SHEET_CLOSE_BTN + '</div>' +
@@ -1595,6 +1653,7 @@ function openSyncModal(){
       '<div class="field"><label for="s-url">URL du script (…/exec)</label><input type="url" id="s-url" class="input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(syncCfg.url) + '"></div>' +
       '<div class="field"><label for="s-token">Jeton secret</label><input type="text" id="s-token" class="input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="le même que dans Code.gs" value="' + esc(syncCfg.token) + '"></div>' +
       '<button type="button" class="btn-primary" id="s-save">Enregistrer et synchroniser</button>' +
+      '<button type="button" class="btn-ghost" id="s-restore">Restaurer depuis le Sheet</button>' +
       (syncConfigured() ? '<button type="button" class="btn-ghost" id="s-now">Synchroniser maintenant</button>' : '') +
       (syncConfigured() ? '<button type="button" class="btn-ghost" id="s-disable">Désactiver la synchro</button>' : '') +
     '</div>' +
@@ -1616,6 +1675,24 @@ function openSyncModal(){
       updateSyncUi();
       await syncNow(true);
       updateSyncUi();
+    });
+    sheet.querySelector('#s-restore').addEventListener('click', async () => {
+      const url = sheet.querySelector('#s-url').value.trim();
+      const token = sheet.querySelector('#s-token').value.trim();
+      const urlOk = /^https:\/\//i.test(url) || /^http:\/\/localhost(:\d+)?\//i.test(url);
+      if(!url || !urlOk) return toast('URL invalide (elle doit commencer par https://)');
+      if(!token) return toast('Saisis le jeton secret');
+      syncCfg.url = url;
+      syncCfg.token = token;
+      syncCfg.lastError = null;
+      saveSyncConfig();
+      updateSyncUi();
+      const ok = await restoreFromSheet(url, token);
+      if(ok){
+        close();
+        render();
+        toast('Données restaurées depuis le Sheet ✓');
+      }
     });
     const nowBtn = sheet.querySelector('#s-now');
     if(nowBtn) nowBtn.addEventListener('click', async () => { await syncNow(true); });

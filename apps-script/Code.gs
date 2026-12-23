@@ -56,6 +56,16 @@ function doPost(e) {
     if (payload.test === true) {
       return json_(Object.assign({ok: true, test: true}, readMeta_()));
     }
+    if (payload.action === 'restore') {
+      const ssR = SpreadsheetApp.getActiveSpreadsheet();
+      return json_({
+        ok: true,
+        exercises: readExercices_(ssR),
+        entries: readCarnetEntries_(ssR),
+        garmin: readGarmin_(ssR),
+        updatedAt: Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm:ssXXX")
+      });
+    }
     if (Array.isArray(payload.garmin)) {
       if (payload.garmin.length > 5000) return json_({ok: false, error: 'Trop de séances Garmin'});
       lock.waitLock(20000);
@@ -441,6 +451,24 @@ function readCarnetEntries_(ss) {
         rm: num_(r[13]),
         note: r[15] || '',
         id: String(r[18])
+      };
+    });
+}
+
+function readExercices_(ss) {
+  const sh = ss.getSheetByName(T_EXOS);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const vals = sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues();
+  return vals
+    .filter(function (r) { return r[0]; })
+    .map(function (r, i) {
+      return {
+        id: String(r[0]),
+        name: String(r[1]),
+        type: String(r[2] || 'Machine'),
+        perSide: String(r[3]).toLowerCase().indexOf('oui') === 0,
+        bar: num_(r[4]),
+        order: num_(r[5]) || (i + 1)
       };
     });
 }

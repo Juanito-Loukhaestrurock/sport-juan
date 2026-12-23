@@ -38,6 +38,7 @@ Le script crée et met à jour uniquement ces onglets :
 - À chaque enregistrement/modification/suppression, l'app envoie la **photo complète** des données dès qu'Internet est disponible (hors-ligne : mise en attente, envoi au retour du réseau ou à la réouverture).
 - Un **point de couleur** sur le bouton en haut à droite indique l'état : vert = à jour, orange = en attente / hors-ligne / en cours, rouge = erreur.
 - Le détail est visible dans **Sauvegarde & export → Synchro Google Sheets** (dernière synchro, erreur éventuelle, bouton « Synchroniser maintenant »).
+- **Restaurer depuis le Sheet** (même écran) : remplace les données du téléphone par celles du Sheet (entrées, exercices et séances Garmin) — utile pour un nouveau téléphone. À faire avant toute synchronisation depuis un appareil dont les données sont incomplètes.
 
 ## Test rapide
 
