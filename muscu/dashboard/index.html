@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f1e9">
+<title>Carnet Muscu — Dashboard</title>
+<link rel="icon" type="image/png" href="../favicon-32.png">
+<style>
+  :root{
+    --bg:#f6f1e9;
+    --card:#fffdf9;
+    --card-2:#f1ebe1;
+    --input:#f4eee4;
+    --text:#1c1917;
+    --muted:#78716c;
+    --border:#e6ded1;
+    --accent:#c2410c;
+    --accent-soft:#fde6d8;
+    --accent-muted:#f0b18d;
+    --green:#15803d;
+    --green-soft:#dcfce7;
+    --red:#b91c1c;
+    --red-soft:#fee2e2;
+    --amber:#b45309;
+    --amber-soft:#fef3c7;
+    --shadow:0 3px 14px rgba(70,40,10,.07);
+    --shadow-lg:0 16px 50px rgba(40,20,5,.2);
+  }
+  :root[data-theme="dark"]{
+    --bg:#15120f;
+    --card:#211c17;
+    --card-2:#2a241e;
+    --input:#2a241e;
+    --text:#f5f0e8;
+    --muted:#a8a29e;
+    --border:#3a332c;
+    --accent:#fb923c;
+    --accent-soft:#3d2113;
+    --accent-muted:#6b3d25;
+    --green:#4ade80;
+    --green-soft:#14331f;
+    --red:#f87171;
+    --red-soft:#3b1818;
+    --amber:#fbbf24;
+    --amber-soft:#3a2c0a;
+    --shadow:0 3px 14px rgba(0,0,0,.35);
+    --shadow-lg:0 16px 50px rgba(0,0,0,.65);
+  }
+  *{box-sizing:border-box;}
+  html{font-size:15px;-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;background-color:var(--bg);color:var(--text);
+    background-image:radial-gradient(1200px 500px at 50% -180px, color-mix(in srgb,var(--accent) 13%, transparent), transparent 70%);
+    background-repeat:no-repeat;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.4;min-height:100vh;font-variant-numeric:tabular-nums;
+  }
+  button,input,select{font:inherit;color:inherit;}
+  button{cursor:pointer;}
+  :focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;}
+  h1,h2,h3,p{margin:0;}
+
+  /* Header */
+  .top{
+    position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:12px 28px;
+    background:color-mix(in srgb,var(--bg) 86%,transparent);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid color-mix(in srgb,var(--border) 75%,transparent);
+  }
+  .brand{display:flex;align-items:center;gap:11px;min-width:0;}
+  .brand-mark{width:38px;height:38px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex-shrink:0;}
+  .brand-mark svg{width:22px;height:22px;}
+  .brand-title{font-size:1.3rem;font-weight:800;letter-spacing:-.025em;white-space:nowrap;}
+  .brand-title span{color:var(--accent);}
+  .brand-tag{font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:var(--card-2);padding:4px 9px;border-radius:999px;margin-left:4px;}
+  .controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end;}
+  .select,.input{
+    min-height:42px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--border);
+    background:var(--input);font-weight:600;font-size:.92rem;
+  }
+  .select{padding-right:34px;appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2378716c' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 10px center;
+  }
+  .icon-btn{
+    width:42px;height:42px;border-radius:12px;border:1px solid var(--border);background:var(--card);
+    display:grid;place-items:center;box-shadow:var(--shadow);flex-shrink:0;
+  }
+  .icon-btn svg{width:21px;height:21px;}
+  .icon-btn:active{transform:scale(.96);}
+  .btn{
+    min-height:42px;padding:8px 16px;border-radius:12px;border:1px solid var(--border);background:var(--card);
+    font-weight:700;font-size:.92rem;display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  :root[data-theme="dark"] .btn.primary{color:#1c1008;}
+  .btn:active{transform:scale(.98);}
+  :root[data-theme="dark"] .ico-sun{display:block;}
+  :root[data-theme="dark"] .ico-moon{display:none;}
+  .ico-sun{display:none;}
+
+  main{max-width:1460px;margin:0 auto;padding:22px 28px 60px;}
+
+  /* Cards */
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:20px;
+    box-shadow:var(--shadow);padding:18px 20px;
+  }
+  .grid{display:grid;gap:16px;}
+  .grid-6{grid-template-columns:repeat(6,1fr);}
+  .grid-2{grid-template-columns:1.5fr 1fr;}
+  .grid-2-eq{grid-template-columns:1fr 1fr;}
+  .span-2{grid-column:1 / -1;}
+  @media (max-width:1150px){.grid-6{grid-template-columns:repeat(3,1fr);} .grid-2,.grid-2-eq{grid-template-columns:1fr;}}
+  @media (max-width:640px){.grid-6{grid-template-columns:repeat(2,1fr);} main{padding:16px 14px 50px;} .top{padding:10px 14px;}}
+
+  .kpi .k-lbl{font-size:.68rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);}
+  .kpi .k-val{font-size:1.7rem;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-top:4px;}
+  .kpi .k-val small{font-size:.72rem;font-weight:700;color:var(--muted);margin-left:3px;letter-spacing:0;}
+  .kpi .k-sub{font-size:.78rem;color:var(--muted);font-weight:600;margin-top:2px;}
+  .kpi.accent .k-val{color:var(--accent);}
+
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+  .card-head h2{font-size:1.08rem;font-weight:800;letter-spacing:-.02em;}
+  .card-head .sub{font-size:.8rem;font-weight:600;color:var(--muted);}
+  .card-head .legend{display:flex;gap:14px;font-size:.78rem;font-weight:600;color:var(--muted);align-items:center;}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle;}
+  .legend .line{width:14px;height:3px;border-radius:2px;}
+
+  .status-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;font-size:.86rem;color:var(--muted);font-weight:600;}
+  .status-bar .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:7px;vertical-align:middle;}
+  .status-bar .dot.err{background:var(--red);}
+  .status-bar .dot.pending{background:var(--amber);}
+  .err-banner{background:var(--red-soft);color:var(--red);border-radius:12px;padding:10px 14px;font-size:.86rem;font-weight:700;margin-bottom:14px;}
+
+  /* Charts */
+  .chart{display:block;width:100%;height:auto;overflow:visible;}
+  .chart text{font-family:inherit;}
+  .empty-chart{padding:26px 8px;text-align:center;color:var(--muted);font-size:.88rem;}
+
+  /* Horizontal bars */
+  .hbars{display:flex;flex-direction:column;gap:11px;}
+  .hrow{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;font-size:.86rem;}
+  .hrow .name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .hrow .track{height:18px;border-radius:6px;background:var(--card-2);overflow:hidden;}
+  .hrow .fill{height:100%;border-radius:6px;background:var(--accent-muted);}
+  .hrow:first-child .fill{background:var(--accent);}
+  .hrow .val{text-align:right;font-weight:700;color:var(--muted);white-space:nowrap;}
+  .hrow .val b{color:var(--text);}
+
+  /* Tables */
+  .table-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px;}
+  table{border-collapse:collapse;width:100%;font-size:.86rem;}
+  th{
+    text-align:left;font-size:.67rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap;
+  }
+  td{padding:9px 10px;border-bottom:1px solid color-mix(in srgb,var(--border) 65%,transparent);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  td.num,th.num{text-align:right;}
+  td b{font-weight:800;}
+  .badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:800;white-space:nowrap;}
+  .badge.both{background:var(--green-soft);color:var(--green);}
+  .badge.carnet{background:var(--card-2);color:var(--muted);}
+  .badge.garmin{background:var(--amber-soft);color:var(--amber);}
+  .muted{color:var(--muted);}
+
+  .alert-list{display:flex;flex-direction:column;gap:8px;font-size:.87rem;}
+  .alert-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;font-weight:600;line-height:1.4;}
+  .alert-item.warn{background:var(--amber-soft);color:var(--amber);}
+  .alert-item.ok{background:var(--green-soft);color:var(--green);}
+  .alert-item.neutral{background:var(--card-2);color:var(--muted);}
+
+  /* Welcome / modal */
+  .welcome{max-width:620px;margin:50px auto;}
+  .welcome h1{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin-bottom:6px;}
+  .welcome p{color:var(--muted);font-size:.92rem;line-height:1.55;margin-bottom:16px;}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:.7rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);}
+  .field .input{min-height:48px;font-size:1rem;}
+  .stack{display:flex;flex-direction:column;gap:13px;}
+  .row-btns{display:flex;gap:10px;flex-wrap:wrap;}
+  .row-btns .btn{flex:1;justify-content:center;}
+  .hint{font-size:.8rem;color:var(--muted);line-height:1.45;}
+
+  .overlay{position:fixed;inset:0;z-index:100;background:rgba(20,12,5,.5);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);}
+  .modal{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;background:var(--card);border-radius:22px;padding:20px;box-shadow:var(--shadow-lg);}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .modal-head h2{font-size:1.15rem;font-weight:800;}
+
+  .loading{padding:80px 20px;text-align:center;color:var(--muted);font-weight:600;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
+    </span>
+    <span class="brand-title">Carnet <span>Muscu</span></span>
+    <span class="brand-tag">dashboard</span>
+  </div>
+  <div class="controls" id="controls" hidden>
+    <select class="select" id="period" aria-label="Période">
+      <option value="8">8 dernières semaines</option>
+      <option value="12" selected>12 dernières semaines</option>
+      <option value="26">26 dernières semaines</option>
+      <option value="all">Tout</option>
+    </select>
+    <button class="btn" id="btn-refresh" title="Recharger depuis le Sheet">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0113.7-5.6L20 8"/><path d="M20 4v4h-4"/><path d="M20 12a8 8 0 01-13.7 5.6L4 16"/><path d="M4 20v-4h4"/></svg>
+      Actualiser
+    </button>
+    <button class="icon-btn" id="btn-theme" aria-label="Thème"><svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
+    <button class="icon-btn" id="btn-settings" aria-label="Réglages" title="Connexion Google Sheets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.6-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3h.1a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v.1a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+  </div>
+</header>
+
+<main id="app"></main>
+<div id="modal-root"></div>
+<input type="file" id="import-file" accept="application/json,.json" hidden>
+
+<script>
+(function(){
+'use strict';
+
+const CFG_KEY = 'carnet-muscu-dashboard-cfg-v1';
+const DATA_KEY = 'carnet-muscu-dashboard-data-v1';
+const THEME_KEY = 'carnet-muscu-dashboard-theme-v1';
+
+const app = document.getElementById('app');
+const controls = document.getElementById('controls');
+const modalRoot = document.getElementById('modal-root');
+
+/* ============================================================
+   UTILITAIRES
+   ============================================================ */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function pad2(n){ return String(n).padStart(2,'0'); }
+function todayISO(){ const d = new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function round2(n){ return Math.round(n*100)/100; }
+function parseISO(iso){ const p = String(iso).split('-').map(Number); return new Date(p[0], (p[1]||1)-1, p[2]||1); }
+function fmt(n, dec){
+  if(n == null || !isFinite(n)) return '—';
+  return new Intl.NumberFormat('fr-FR', {maximumFractionDigits: dec == null ? 1 : dec}).format(n);
+}
+function fmtInt(n){ return fmt(n, 0); }
+function shortDate(iso){
+  if(!iso) return '';
+  const d = parseISO(iso);
+  return new Intl.DateTimeFormat('fr-FR', {day:'numeric', month:'short'}).format(d).replace('.', '');
+}
+function dateLong(iso){
+  const d = parseISO(iso);
+  const s = new Intl.DateTimeFormat('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).format(d);
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function isoWeekStart(dateStr){
+  const p = dateStr.split('-').map(Number);
+  const d = new Date(Date.UTC(p[0], p[1]-1, p[2]));
+  const dow = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() - (dow - 1));
+  return d.toISOString().slice(0,10);
+}
+function addDaysISO(iso, days){
+  const p = iso.split('-').map(Number);
+  const d = new Date(Date.UTC(p[0], p[1]-1, p[2]));
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0,10);
+}
+function isoWeekNum(mondayStr){
+  const p = mondayStr.split('-').map(Number);
+  const d = new Date(Date.UTC(p[0], p[1]-1, p[2]));
+  const target = new Date(d.valueOf());
+  const dayNr = (d.getUTCDay() + 6) % 7;
+  target.setUTCDate(target.getUTCDate() + 3 - dayNr);
+  const firstThursday = new Date(Date.UTC(target.getUTCFullYear(), 0, 4));
+  return 1 + Math.round(((target - firstThursday) / 86400000 - 3 + ((firstThursday.getUTCDay() + 6) % 7)) / 7);
+}
+function weekLabel(mon){ return 'S' + pad2(isoWeekNum(mon)); }
+
+/* ============================================================
+   THÈME
+   ============================================================ */
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', t === 'dark' ? '#15120f' : '#f6f1e9');
+  try{ localStorage.setItem(THEME_KEY, t); }catch(e){}
+}
+(function initTheme(){
+  let t = null;
+  try{ t = localStorage.getItem(THEME_KEY); }catch(e){}
+  if(!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  applyTheme(t);
+})();
+document.getElementById('btn-theme').addEventListener('click', () => {
+  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  if(prepared) renderDashboard();
+});
+
+/* ============================================================
+   CONFIG & CACHE
+   ============================================================ */
+function loadCfg(){
+  try{
+    const raw = localStorage.getItem(CFG_KEY);
+    if(raw){ const c = JSON.parse(raw); if(c && typeof c === 'object') return {url: c.url || '', token: c.token || ''}; }
+  }catch(e){}
+  return {url:'', token:''};
+}
+function saveCfg(){ try{ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }catch(e){} }
+function loadCache(){
+  try{
+    const raw = localStorage.getItem(DATA_KEY);
+    if(raw){ const d = JSON.parse(raw); if(d && Array.isArray(d.entries)) return d; }
+  }catch(e){}
+  return null;
+}
+function saveCache(){ try{ localStorage.setItem(DATA_KEY, JSON.stringify(rawData)); }catch(e){} }
+
+let cfg = loadCfg();
+let rawData = loadCache();
+let prepared = null;
+let currentPeriod = '12';
+let selectedExerciseId = null;
+let lastError = null;
+let loading = false;
+
+/* ============================================================
+   PRÉPARATION DES DONNÉES
+   ============================================================ */
+function normalizeGarmin(list){
+  if(!Array.isArray(list)) return [];
+  return list.filter(x => x && x.date).map(x => ({
+    date: String(x.date).slice(0,10),
+    start: x.start ? String(x.start) : '',
+    name: x.name ? String(x.name) : 'Musculation',
+    type: x.type ? String(x.type) : 'strength_training',
+    durationMin: (x.durationMin === '' || x.durationMin == null) ? null : Number(x.durationMin),
+    avgHR: (x.avgHR === '' || x.avgHR == null) ? null : Number(x.avgHR),
+    maxHR: (x.maxHR === '' || x.maxHR == null) ? null : Number(x.maxHR),
+    calories: (x.calories === '' || x.calories == null) ? null : Number(x.calories),
+    trainingLoad: (x.trainingLoad === '' || x.trainingLoad == null) ? null : Number(x.trainingLoad),
+    activityId: x.activityId ? String(x.activityId) : ''
+  })).sort((a,b) => a.date.localeCompare(b.date) || String(a.start).localeCompare(String(b.start)));
+}
+
+function prepare(raw){
+  const exercises = (raw.exercises || []).map((x, i) => ({
+    id: String(x.id || ('ex-'+(i+1))),
+    name: String(x.name || 'Exercice'),
+    type: String(x.type || 'Machine'),
+    perSide: !!x.perSide,
+    bar: Number(x.bar) || 0,
+    order: (x.order != null && isFinite(Number(x.order))) ? Number(x.order) : i + 1
+  }));
+  const exMap = new Map(exercises.map(e => [e.id, e]));
+  const entries = (raw.entries || []).filter(e => e && e.exerciseId && e.date).map((e, i) => {
+    const ex = exMap.get(e.exerciseId);
+    const perSide = e.perSide != null ? !!e.perSide : (ex ? ex.perSide : false);
+    const bar = e.bar != null ? (Number(e.bar) || 0) : (ex ? ex.bar : 0);
+    const charge = Number(e.charge) || 0;
+    const sets = Number(e.sets) || 0;
+    const reps = Number(e.reps) || 0;
+    const total = (e.total != null && isFinite(Number(e.total))) ? Number(e.total) : (bar + charge * (perSide ? 2 : 1));
+    const volume = (e.volume != null && isFinite(Number(e.volume))) ? Number(e.volume) : sets * reps * total;
+    const rm = (e.rm != null && isFinite(Number(e.rm))) ? Number(e.rm) : total * (1 + reps / 30);
+    const rirRaw = (e.rir == null || e.rir === '') ? null : Number(e.rir);
+    return {
+      id: String(e.id || ('e' + i)),
+      date: String(e.date).slice(0,10),
+      exerciseId: e.exerciseId,
+      exerciseName: ex ? ex.name : (e.exerciseName || e.exerciseId),
+      type: ex ? ex.type : (e.type || ''),
+      charge: charge, perSide: perSide, bar: bar, total: round2(total),
+      sets: sets, reps: reps,
+      rir: (rirRaw != null && isFinite(rirRaw)) ? rirRaw : null,
+      amplitude: e.amplitude ? String(e.amplitude) : '',
+      note: e.note ? String(e.note) : '',
+      volume: round2(volume), rm: round2(rm),
+      createdAt: e.createdAt || ''
+    };
+  }).sort((a,b) => a.date.localeCompare(b.date) || String(a.createdAt).localeCompare(String(b.createdAt)));
+
+  const garmin = normalizeGarmin(raw.garmin);
+  return {
+    exercises: exercises,
+    entries: entries,
+    garmin: garmin,
+    fetchedAt: raw.fetchedAt || null,
+    updatedAt: raw.updatedAt || null
+  };
+}
+
+/* ============================================================
+   CALCULS
+   ============================================================ */
+function periodBounds(period){
+  const today = todayISO();
+  if(period === 'all') return {start: null, end: addDaysISO(isoWeekStart(today), 6)};
+  const weeks = Number(period);
+  const currMon = isoWeekStart(today);
+  return {start: addDaysISO(currMon, -7 * (weeks - 1)), end: addDaysISO(currMon, 6)};
+}
+
+function aggregateDayCarnet(list){
+  const sets = list.reduce((s, e) => s + e.sets, 0);
+  const volume = list.reduce((s, e) => s + e.volume, 0);
+  const maxRM = list.reduce((m, e) => Math.max(m, e.rm), 0);
+  const rirs = list.filter(e => e.rir != null && isFinite(e.rir)).map(e => e.rir);
+  const avgRir = rirs.length ? rirs.reduce((s, v) => s + v, 0) / rirs.length : null;
+  const rir0 = list.filter(e => e.rir != null && e.rir === 0).length;
+  return {count: list.length, sets: sets, volume: round2(volume), maxRM: round2(maxRM), avgRir: avgRir == null ? null : round2(avgRir), rir0: rir0};
+}
+function aggregateDayGarmin(list){
+  let dur = 0, cal = 0, load = 0, hrNum = 0, hrDen = 0, maxHR = null;
+  for(const g of list){
+    const d = Number(g.durationMin) || 0;
+    dur += d;
+    cal += Number(g.calories) || 0;
+    load += Number(g.trainingLoad) || 0;
+    if(d > 0 && g.avgHR != null && isFinite(g.avgHR)){ hrNum += g.avgHR * d; hrDen += d; }
+    if(g.maxHR != null && isFinite(g.maxHR)) maxHR = maxHR == null ? g.maxHR : Math.max(maxHR, g.maxHR);
+  }
+  return {
+    count: list.length,
+    durationMin: round2(dur),
+    calories: round2(cal),
+    trainingLoad: round2(load),
+    avgHR: hrDen > 0 ? Math.round(hrNum / hrDen) : (list[0].avgHR != null ? list[0].avgHR : null),
+    maxHR: maxHR
+  };
+}
+
+function computeView(dataset, period){
+  const b = periodBounds(period);
+  const inPeriod = d => (!b.start || d >= b.start) && d <= b.end;
+  const entriesP = dataset.entries.filter(e => inPeriod(e.date));
+  const garminP = dataset.garmin.filter(g => inPeriod(g.date));
+
+  const cMap = new Map();
+  for(const e of entriesP){
+    if(!cMap.has(e.date)) cMap.set(e.date, []);
+    cMap.get(e.date).push(e);
+  }
+  const gMap = new Map();
+  for(const g of garminP){
+    if(!gMap.has(g.date)) gMap.set(g.date, []);
+    gMap.get(g.date).push(g);
+  }
+  const dates = [...new Set([...cMap.keys(), ...gMap.keys()])].sort();
+  const sessions = dates.map(date => {
+    const cList = cMap.get(date) || [];
+    const gList = gMap.get(date) || [];
+    const c = cList.length ? aggregateDayCarnet(cList) : null;
+    const g = gList.length ? aggregateDayGarmin(gList) : null;
+    const density = (c && g && g.durationMin > 0 && c.volume > 0) ? round2(c.volume / g.durationMin) : null;
+    return {
+      date: date,
+      status: c && g ? 'both' : (c ? 'carnet' : 'garmin'),
+      carnet: c, garmin: g, density: density
+    };
+  });
+
+  const totalVolume = entriesP.reduce((s, e) => s + e.volume, 0);
+  const totalSets = entriesP.reduce((s, e) => s + e.sets, 0);
+  const carnetSessions = sessions.filter(s => s.carnet).length;
+  const matched = sessions.filter(s => s.carnet && s.garmin);
+  const matchedVol = matched.reduce((s, x) => s + x.carnet.volume, 0);
+  const matchedDur = matched.reduce((s, x) => s + x.garmin.durationMin, 0);
+  const densityAvg = matchedDur > 0 ? matchedVol / matchedDur : null;
+
+  let gDur = 0, gCal = 0, hrNum = 0, hrDen = 0;
+  for(const s of sessions){
+    if(s.garmin){
+      gDur += s.garmin.durationMin;
+      gCal += s.garmin.calories;
+      if(s.garmin.durationMin > 0 && s.garmin.avgHR != null){
+        hrNum += s.garmin.avgHR * s.garmin.durationMin;
+        hrDen += s.garmin.durationMin;
+      }
+    }
+  }
+  const rirs = entriesP.filter(e => e.rir != null && isFinite(e.rir)).map(e => e.rir);
+  const avgRir = rirs.length ? round2(rirs.reduce((s, v) => s + v, 0) / rirs.length) : null;
+  const rirZero = entriesP.filter(e => e.rir != null && e.rir === 0).length;
+
+  // Semaines (bornes)
+  let weeksStart;
+  if(b.start) weeksStart = b.start;
+  else if(dataset.entries.length || dataset.garmin.length){
+    const datesAll = [...dataset.entries.map(e => e.date), ...dataset.garmin.map(g => g.date)].sort();
+    weeksStart = isoWeekStart(datesAll[0]);
+  } else weeksStart = isoWeekStart(todayISO());
+  const currMon = isoWeekStart(todayISO());
+  const weeks = [];
+  for(let mon = weeksStart; mon <= currMon; mon = addDaysISO(mon, 7)){
+    weeks.push({mon: mon, label: weekLabel(mon), volume: 0, sets: 0, sessions: 0, garminActs: 0, garminDuration: 0, garminCalories: 0});
+  }
+  const wMap = new Map(weeks.map(w => [w.mon, w]));
+  for(const e of entriesP){
+    const w = wMap.get(isoWeekStart(e.date));
+    if(!w) continue;
+    w.volume += e.volume;
+    w.sets += e.sets;
+  }
+  for(const s of sessions){
+    const w = wMap.get(isoWeekStart(s.date));
+    if(!w) continue;
+    if(s.carnet) w.sessions++;
+    if(s.garmin){
+      w.garminActs += s.garmin.count;
+      w.garminDuration += s.garmin.durationMin;
+      w.garminCalories += s.garmin.calories;
+    }
+  }
+  for(const w of weeks){ w.volume = round2(w.volume); w.garminDuration = round2(w.garminDuration); w.garminCalories = round2(w.garminCalories); }
+  // limiter l'affichage si période "tout" très longue (>26 semaines) : on garde tout mais le graphique gère
+  const maxWeeksChart = 26;
+  const weeksChart = weeks.length > maxWeeksChart ? weeks.slice(weeks.length - maxWeeksChart) : weeks;
+
+  // Volume par exercice
+  const exVol = new Map();
+  for(const e of entriesP){
+    if(!exVol.has(e.exerciseId)) exVol.set(e.exerciseId, {id: e.exerciseId, name: e.exerciseName, type: e.type, volume: 0, sets: 0, sessions: new Set(), entries: [], byDate: new Map()});
+    const x = exVol.get(e.exerciseId);
+    x.volume += e.volume;
+    x.sets += e.sets;
+    x.sessions.add(e.date);
+    x.entries.push(e);
+    const prev = x.byDate.get(e.date);
+    if(prev == null || e.rm > prev) x.byDate.set(e.date, e.rm);
+  }
+  const exList = [...exVol.values()].map(x => {
+    const ds = [...x.byDate.keys()].sort();
+    const current = x.byDate.get(ds[ds.length - 1]);
+    const first = x.byDate.get(ds[0]);
+    const record = Math.max(...ds.map(d => x.byDate.get(d)));
+    const prog = (ds.length > 1 && first > 0) ? round2((current - first) / first * 100) : null;
+    return {
+      id: x.id, name: x.name, type: x.type,
+      sessions: x.sessions.size, entries: x.entries.length,
+      volume: round2(x.volume), sets: x.sets,
+      current: round2(current), record: round2(record), progress: prog,
+      lastDate: ds[ds.length - 1],
+      points: ds.map(d => ({date: d, value: x.byDate.get(d)}))
+    };
+  }).sort((a, b) => b.volume - a.volume);
+
+  // Exercices (sélecteur 1RM) : tous les exercices ayant des entrées dans la période
+  if(!selectedExerciseId || !exList.some(x => x.id === selectedExerciseId)){
+    selectedExerciseId = exList.length ? exList[0].id : null;
+  }
+  const selectedEx = exList.find(x => x.id === selectedExerciseId) || null;
+
+  const garminWithout = sessions.filter(s => s.status === 'garmin').map(s => s.date);
+  const carnetWithout = sessions.filter(s => s.status === 'carnet').map(s => s.date);
+
+  return {
+    bounds: b,
+    entriesP: entriesP,
+    garminP: garminP,
+    sessions: sessions,
+    kpi: {
+      volume: round2(totalVolume),
+      sets: totalSets,
+      sessions: carnetSessions,
+      avgVolume: carnetSessions ? round2(totalVolume / carnetSessions) : 0,
+      densityAvg: densityAvg == null ? null : round2(densityAvg),
+      avgHR: hrDen > 0 ? Math.round(hrNum / hrDen) : null,
+      avgRir: avgRir,
+      rirZero: rirZero,
+      garminDuration: round2(gDur),
+      garminCalories: round2(gCal),
+      matchedCount: matched.length
+    },
+    weeks: weeksChart,
+    exList: exList,
+    selectedEx: selectedEx,
+    garminWithout: garminWithout,
+    carnetWithout: carnetWithout
+  };
+}
+
+/* ============================================================
+   GRAPHIQUES SVG
+   ============================================================ */
+function niceMax(v){
+  if(v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  const n = v / p;
+  const step = n <= 1 ? 1 : n <= 1.5 ? 1.5 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 3 ? 3 : n <= 4 ? 4 : n <= 5 ? 5 : n <= 6 ? 6 : n <= 8 ? 8 : 10;
+  return step * p;
+}
+function emptyChart(msg){ return '<div class="empty-chart">' + esc(msg) + '</div>'; }
+
+function buildWeeklyChart(weeks){
+  if(!weeks.length || weeks.every(w => w.volume === 0 && w.garminDuration === 0)) return emptyChart('Aucune donnée sur la période.');
+  const W = 760, H = 280, L = 58, R = 58, T = 22, B = 40;
+  const n = weeks.length;
+  const maxVol = niceMax(Math.max(...weeks.map(w => w.volume), 1));
+  const maxDur = niceMax(Math.max(...weeks.map(w => w.garminDuration), 1));
+  const plotW = W - L - R, plotH = H - T - B;
+  const slot = plotW / n;
+  const barW = Math.min(34, slot * 0.52);
+  const yVol = v => T + plotH - (v / maxVol) * plotH;
+  const yDur = v => T + plotH - (v / maxDur) * plotH;
+
+  let out = '';
+  // grid lines + labels Y gauche
+  for(let i = 0; i <= 4; i++){
+    const y = T + (plotH * i / 4);
+    out += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (W - R) + '" y2="' + y.toFixed(1) + '" stroke="var(--border)" stroke-width="1" opacity="' + (i === 4 ? 1 : 0.55) + '"/>';
+    const v = maxVol * (1 - i / 4);
+    out += '<text x="' + (L - 8) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="var(--muted)" font-weight="600">' + esc(fmt(v >= 1000 ? (v/1000) : v, v >= 1000 ? 1 : 0) + (v >= 1000 ? ' t' : '')) + '</text>';
+    const d = maxDur * (1 - i / 4);
+    out += '<text x="' + (W - R + 8) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="start" font-size="10.5" fill="var(--muted)" font-weight="600">' + esc(fmt(d, 0)) + '</text>';
+  }
+  // bars
+  weeks.forEach((w, i) => {
+    const cx = L + slot * (i + 0.5);
+    const x = cx - barW / 2;
+    const h = w.volume > 0 ? Math.max(2, (w.volume / maxVol) * plotH) : 0;
+    const y = T + plotH - h;
+    const isLast = i === n - 1;
+    if(h > 0){
+      out += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="4" fill="' + (isLast ? 'var(--accent)' : 'var(--accent-muted)') + '" opacity=".9"><title>' + esc(w.label + ' · ' + fmt(w.volume, 0) + ' kg') + '</title></rect>';
+    }
+    const labelEvery = n <= 13 ? 1 : Math.ceil(n / 12);
+    if(i % labelEvery === 0 || i === n - 1){
+      out += '<text x="' + cx.toFixed(1) + '" y="' + (H - 16) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + (isLast ? 'var(--accent)' : 'var(--muted)') + '">' + esc(w.label) + '</text>';
+    }
+  });
+  // line durée Garmin
+  const durPoints = weeks.map((w, i) => ({x: L + slot * (i + 0.5), y: yDur(w.garminDuration), v: w.garminDuration, label: w.label})).filter(p => p.v > 0);
+  // filter contiguous? draw segments between consecutive weeks even if zero? Build all points and draw path only where value > 0; gaps ignored.
+  if(durPoints.length >= 2){
+    out += '<path d="' + durPoints.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' ') + '" fill="none" stroke="var(--text)" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>';
+  }
+  durPoints.forEach(p => {
+    out += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4" fill="var(--text)" opacity=".85"><title>' + esc(p.label + ' · Garmin ' + fmt(p.v, 0) + ' min') + '</title></circle>';
+  });
+  // axis captions
+  out += '<text x="' + L + '" y="12" font-size="10" font-weight="700" fill="var(--muted)">Volume (kg)</text>';
+  out += '<text x="' + (W - R) + '" y="12" text-anchor="end" font-size="10" font-weight="700" fill="var(--muted)">Durée Garmin (min)</text>';
+  return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Volume hebdomadaire et durée Garmin">' + out + '</svg>';
+}
+
+function buildRmChart(points){
+  if(!points || points.length === 0) return emptyChart('Aucune donnée pour cet exercice sur la période.');
+  if(points.length === 1){
+    return '<div class="empty-chart">Une seule séance (' + esc(shortDate(points[0].date)) + ') · 1RM estimé ' + esc(fmt(points[0].value, 1)) + ' kg<br>La courbe apparaît dès la 2ᵉ séance.</div>';
+  }
+  const W = 640, H = 250, L = 54, R = 24, T = 24, B = 36;
+  const plotW = W - L - R, plotH = H - T - B;
+  const vals = points.map(p => p.value);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if(hi === lo){ hi += 1; lo -= 1; }
+  const pad = (hi - lo) * 0.12;
+  lo -= pad; hi += pad; if(lo < 0) lo = 0;
+  const x = i => L + (i / (points.length - 1)) * plotW;
+  const y = v => T + plotH - ((v - lo) / (hi - lo)) * plotH;
+  let out = '';
+  for(let i = 0; i <= 3; i++){
+    const yy = T + plotH * i / 3;
+    out += '<line x1="' + L + '" y1="' + yy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + yy.toFixed(1) + '" stroke="var(--border)" stroke-width="1" opacity="' + (i === 3 ? 1 : 0.5) + '"/>';
+    out += '<text x="' + (L - 8) + '" y="' + (yy + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="var(--muted)" font-weight="600">' + esc(fmt(hi - (hi - lo) * i / 3, 0)) + '</text>';
+  }
+  const coords = points.map((p, i) => ({x: x(i), y: y(p.value), p: p}));
+  const line = coords.map((c, i) => (i ? 'L' : 'M') + c.x.toFixed(1) + ' ' + c.y.toFixed(1)).join(' ');
+  const area = line + ' L' + coords[coords.length-1].x.toFixed(1) + ' ' + (T + plotH) + ' L' + coords[0].x.toFixed(1) + ' ' + (T + plotH) + ' Z';
+  out += '<defs><linearGradient id="rmgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".26"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>';
+  out += '<path d="' + area + '" fill="url(#rmgrad)"/>';
+  out += '<path d="' + line + '" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>';
+  coords.forEach((c, i) => {
+    out += '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="' + (i === coords.length - 1 ? 5 : 3.5) + '" fill="var(--accent)" stroke="var(--card)" stroke-width="1.5"><title>' + esc(shortDate(c.p.date) + ' · ' + fmt(c.p.value, 1) + ' kg') + '</title></circle>';
+  });
+  const last = coords[coords.length - 1];
+  out += '<text x="' + (last.x - 8).toFixed(1) + '" y="' + (last.y - 10).toFixed(1) + '" text-anchor="end" font-size="11" font-weight="800" fill="var(--accent)">' + esc(fmt(last.p.value, 1) + ' kg') + '</text>';
+  // x labels: first/last + a couple intermediate
+  const idxs = points.length <= 6 ? points.map((_, i) => i) : [0, Math.round((points.length - 1) / 2), points.length - 1];
+  [...new Set(idxs)].forEach(i => {
+    out += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="' + (i === 0 ? 'start' : (i === points.length - 1 ? 'end' : 'middle')) + '" font-size="10.5" font-weight="700" fill="var(--muted)">' + esc(shortDate(points[i].date)) + '</text>';
+  });
+  return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Progression du 1RM estimé">' + out + '</svg>';
+}
+
+function buildDensityChart(sessions){
+  const pts = sessions.filter(s => s.density != null);
+  if(pts.length === 0) return emptyChart('Pas encore de séance couplée carnet + Garmin sur la période.');
+  const W = 640, H = 250, L = 48, R = 20, T = 24, B = 36;
+  const plotW = W - L - R, plotH = H - T - B;
+  const max = niceMax(Math.max(...pts.map(p => p.density), 1));
+  const n = pts.length;
+  const slot = plotW / n;
+  const bw = Math.min(30, slot * 0.55);
+  let out = '';
+  for(let i = 0; i <= 3; i++){
+    const yy = T + plotH * i / 3;
+    out += '<line x1="' + L + '" y1="' + yy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + yy.toFixed(1) + '" stroke="var(--border)" stroke-width="1" opacity="' + (i === 3 ? 1 : 0.5) + '"/>';
+    out += '<text x="' + (L - 8) + '" y="' + (yy + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="var(--muted)" font-weight="600">' + esc(fmt(max * (1 - i / 3), 0)) + '</text>';
+  }
+  pts.forEach((p, i) => {
+    const cx = L + slot * (i + 0.5);
+    const h = Math.max(2, (p.density / max) * plotH);
+    const y = T + plotH - h;
+    out += '<rect x="' + (cx - bw/2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="4" fill="' + (i === n - 1 ? 'var(--accent)' : 'var(--accent-muted)') + '"><title>' + esc(shortDate(p.date) + ' · ' + fmt(p.density, 0) + ' kg/min') + '</title></rect>';
+    out += '<text x="' + cx.toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="800" fill="var(--muted)">' + esc(fmt(p.density, 0)) + '</text>';
+    if(n <= 12 || i % Math.ceil(n / 10) === 0 || i === n - 1){
+      out += '<text x="' + cx.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="10" font-weight="700" fill="var(--muted)">' + esc(shortDate(p.date)) + '</text>';
+    }
+  });
+  out += '<text x="' + L + '" y="12" font-size="10" font-weight="700" fill="var(--muted)">kg/min</text>';
+  return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Densité par séance">' + out + '</svg>';
+}
+
+function buildScatter(sessions){
+  const pts = sessions.filter(s => s.carnet && s.garmin && s.carnet.avgRir != null && s.garmin.avgHR != null);
+  if(pts.length === 0) return emptyChart('Il faut au moins une séance avec RIR moyen et FC moyenne Garmin.');
+  const W = 640, H = 250, L = 54, R = 24, T = 20, B = 40;
+  const plotW = W - L - R, plotH = H - T - B;
+  const hrs = pts.map(p => p.garmin.avgHR);
+  let xLo = Math.min(...hrs) - 5, xHi = Math.max(...hrs) + 5;
+  if(xHi - xLo < 10){ xLo -= 5; xHi += 5; }
+  const rirs = pts.map(p => p.carnet.avgRir);
+  let yHi = Math.max(...rirs, 1) + 0.3;
+  if(yHi < 1.5) yHi = 1.5;
+  const x = v => L + ((v - xLo) / (xHi - xLo)) * plotW;
+  const y = v => T + plotH - (v / yHi) * plotH;
+  let out = '';
+  for(let i = 0; i <= 3; i++){
+    const yy = T + plotH * i / 3;
+    out += '<line x1="' + L + '" y1="' + yy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + yy.toFixed(1) + '" stroke="var(--border)" stroke-width="1" opacity="' + (i === 3 ? 1 : 0.5) + '"/>';
+    out += '<text x="' + (L - 8) + '" y="' + (yy + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="var(--muted)" font-weight="600">' + esc(fmt(yHi * (1 - i / 3), 1)) + '</text>';
+  }
+  for(let i = 0; i <= 3; i++){
+    const xx = L + plotW * i / 3;
+    out += '<text x="' + xx.toFixed(1) + '" y="' + (T + plotH + 16) + '" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-weight="600">' + esc(fmt(xLo + (xHi - xLo) * i / 3, 0)) + '</text>';
+  }
+  pts.forEach(p => {
+    const vol = p.carnet.volume;
+    const r = Math.max(4.5, Math.min(11, 4.5 + (vol / Math.max(...pts.map(q => q.carnet.volume), 1)) * 6));
+    out += '<circle cx="' + x(p.garmin.avgHR).toFixed(1) + '" cy="' + y(p.carnet.avgRir).toFixed(1) + '" r="' + r.toFixed(1) + '" fill="var(--accent)" opacity=".75" stroke="var(--card)" stroke-width="1.5"><title>' + esc(shortDate(p.date) + ' · FC ' + Math.round(p.garmin.avgHR) + ' bpm · RIR ' + fmt(p.carnet.avgRir, 1) + ' · ' + fmt(p.carnet.volume, 0) + ' kg') + '</title></circle>';
+  });
+  out += '<text x="' + (L + plotW / 2) + '" y="' + (H - 2) + '" text-anchor="middle" font-size="10" font-weight="700" fill="var(--muted)">FC moyenne (bpm)</text>';
+  out += '<text x="14" y="' + (T + plotH / 2) + '" text-anchor="middle" font-size="10" font-weight="700" fill="var(--muted)" transform="rotate(-90 14 ' + (T + plotH / 2) + ')">RIR moyen</text>';
+  return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="FC moyenne et RIR moyen par séance">' + out + '</svg>';
+}
+
+/* ============================================================
+   RENDU DASHBOARD
+   ============================================================ */
+function fmtDateShort(iso){ return shortDate(iso); }
+
+function renderDashboard(){
+  if(!prepared) return;
+  controls.hidden = false;
+  const view = computeView(prepared, currentPeriod);
+  const k = view.kpi;
+
+  const updatedTxt = prepared.fetchedAt
+    ? 'Chargé ' + new Date(prepared.fetchedAt).toLocaleString('fr-FR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'})
+    : '';
+  const periodLabel = currentPeriod === 'all' ? 'Tout l\'historique' : currentPeriod + ' dernières semaines';
+  const nSessionsAll = new Set(prepared.entries.map(e => e.date)).size;
+
+  let html = '<div class="status-bar"><span><span class="dot' + (lastError ? ' err' : '') + '"></span>' +
+    prepared.entries.length + ' entrées · ' + nSessionsAll + ' séances carnet · ' + prepared.garmin.length + ' activités Garmin' +
+    (updatedTxt ? ' · ' + esc(updatedTxt) : '') + '</span><span>' + esc(periodLabel) + '</span></div>';
+  if(lastError){
+    html += '<div class="err-banner">Dernière actualisation impossible : ' + esc(lastError) + ' — affichage des données en cache.</div>';
+  }
+
+  // KPI
+  html += '<div class="grid grid-6" style="margin-bottom:16px;">' +
+    kpiCard('Volume total', fmtInt(k.volume), 'kg', fmtInt(k.sets) + ' séries', true) +
+    kpiCard('Séances', fmtInt(k.sessions), '', 'carnet') +
+    kpiCard('Volume moyen / séance', fmtInt(k.avgVolume), 'kg', k.sessions ? '' : '—') +
+    kpiCard('Densité moyenne', k.densityAvg != null ? fmt(k.densityAvg, 0) : '—', 'kg/min', k.densityAvg != null ? k.matchedCount + ' séances couplées' : 'carnet + Garmin', true) +
+    kpiCard('FC moyenne', k.avgHR != null ? fmtInt(k.avgHR) : '—', 'bpm', k.garminDuration ? fmt(k.garminDuration / 60, 1) + ' h Garmin' : '—') +
+    kpiCard('RIR moyen', k.avgRir != null ? fmt(k.avgRir, 1) : '—', '', k.rirZero ? k.rirZero + ' entrée(s) à RIR 0' : 'aucun RIR 0') +
+  '</div>';
+
+  // Weekly chart full width
+  html += '<div class="card span-2" style="margin-bottom:16px;">' +
+    '<div class="card-head"><h2>Charge externe &amp; durée</h2>' +
+      '<div class="legend"><span><i style="background:var(--accent)"></i>Volume (kg)</span><span><i class="line" style="background:var(--text)"></i>Durée Garmin (min)</span></div>' +
+    '</div>' +
+    buildWeeklyChart(view.weeks) +
+  '</div>';
+
+  // Row: volume par exercice + progression 1RM
+  html += '<div class="grid grid-2" style="margin-bottom:16px;">';
+  // volume par exercice
+  html += '<div class="card"><div class="card-head"><h2>Volume par exercice</h2><span class="sub">' + esc(periodLabel) + '</span></div>';
+  if(view.exList.length){
+    const maxVol = Math.max(...view.exList.map(x => x.volume), 1);
+    const top = view.exList.slice(0, 9);
+    html += '<div class="hbars">' + top.map(x =>
+      '<div class="hrow"><div class="name" title="' + esc(x.name) + '">' + esc(x.name) + '</div>' +
+      '<div class="track"><div class="fill" style="width:' + Math.max(2, (x.volume / maxVol) * 100).toFixed(1) + '%"></div></div>' +
+      '<div class="val"><b>' + esc(fmt(x.volume >= 1000 ? x.volume / 1000 : x.volume, x.volume >= 1000 ? 1 : 0)) + '</b> ' + (x.volume >= 1000 ? 't' : 'kg') + '</div></div>'
+    ).join('') + '</div>';
+    if(view.exList.length > 9){
+      html += '<p class="hint" style="margin-top:10px;">+ ' + (view.exList.length - 9) + ' autres exercice(s) — voir le tableau ci-dessous.</p>';
+    }
+  }else{
+    html += emptyChart('Aucune entrée sur la période.');
+  }
+  html += '</div>';
+
+  // progression 1RM
+  html += '<div class="card"><div class="card-head"><h2>Progression 1RM estimé</h2>' +
+    '<select class="select" id="ex-select" aria-label="Choisir un exercice">' +
+    view.exList.map(x => '<option value="' + esc(x.id) + '"' + (x.id === selectedExerciseId ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') +
+    '</select></div>';
+  if(view.selectedEx){
+    html += '<div style="display:flex;gap:22px;flex-wrap:wrap;margin-bottom:6px;">' +
+      '<div><span class="k-lbl" style="font-size:.66rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);">1RM actuel</span><div style="font-size:1.45rem;font-weight:800;">' + esc(fmt(view.selectedEx.current, 1)) + ' <small style="font-size:.72rem;color:var(--muted);">kg</small></div></div>' +
+      '<div><span class="k-lbl" style="font-size:.66rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);">Record</span><div style="font-size:1.45rem;font-weight:800;">' + esc(fmt(view.selectedEx.record, 1)) + ' <small style="font-size:.72rem;color:var(--muted);">kg</small></div></div>' +
+      '<div><span class="k-lbl" style="font-size:.66rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);">Séances</span><div style="font-size:1.45rem;font-weight:800;">' + view.selectedEx.sessions + '</div></div>' +
+      (view.selectedEx.progress != null ? '<div><span class="k-lbl" style="font-size:.66rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);">Progression</span><div style="font-size:1.45rem;font-weight:800;color:' + (view.selectedEx.progress >= 0 ? 'var(--green)' : 'var(--red)') + ';">' + (view.selectedEx.progress >= 0 ? '+' : '') + esc(fmt(view.selectedEx.progress, 1)) + ' %</div></div>' : '') +
+    '</div>' +
+    buildRmChart(view.selectedEx.points);
+  }else{
+    html += emptyChart('Aucun exercice sur la période.');
+  }
+  html += '</div></div>';
+
+  // Row: densité + scatter FC/RIR
+  html += '<div class="grid grid-2-eq" style="margin-bottom:16px;">' +
+    '<div class="card"><div class="card-head"><h2>Densité par séance</h2><span class="sub">kg soulevés / min Garmin</span></div>' + buildDensityChart(view.sessions) + '</div>' +
+    '<div class="card"><div class="card-head"><h2>FC moyenne vs RIR moyen</h2><span class="sub">séances couplées</span></div>' + buildScatter(view.sessions) + '</div>' +
+  '</div>';
+
+  // Alertes / écarts
+  html += '<div class="card" style="margin-bottom:16px;"><div class="card-head"><h2>Écarts &amp; points d\'attention</h2><span class="sub">' + esc(periodLabel) + '</span></div><div class="alert-list">';
+  if(view.garminWithout.length){
+    html += '<div class="alert-item warn">⚠ ' + view.garminWithout.length + ' séance(s) Garmin sans entrée carnet : ' + esc(view.garminWithout.map(fmtDateShort).join(', ')) + '</div>';
+  }
+  if(view.carnetWithout.length){
+    html += '<div class="alert-item neutral">ℹ ' + view.carnetWithout.length + ' séance(s) carnet sans activité Garmin : ' + esc(view.carnetWithout.map(fmtDateShort).join(', ')) + '</div>';
+  }
+  if(k.rirZero){
+    html += '<div class="alert-item warn">⚠ ' + k.rirZero + ' entrée(s) à RIR 0 sur la période (échec musculaire ; le plan recommande 1–2 RIR).</div>';
+  }
+  if(!view.garminWithout.length && !view.carnetWithout.length && !k.rirZero){
+    html += '<div class="alert-item ok">✓ Toutes les séances carnet et Garmin de la période sont couplées, aucun RIR 0.</div>';
+  }
+  if(!view.garminP.length){
+    html += '<div class="alert-item neutral">ℹ Aucune donnée Garmin sur cette période : lance le script Garmin puis actualise.</div>';
+  }
+  html += '</div></div>';
+
+  // Tables
+  html += '<div class="card" style="margin-bottom:16px;"><div class="card-head"><h2>Séances (carnet × Garmin)</h2><span class="sub">' + view.sessions.length + ' séance(s) · ' + esc(periodLabel) + '</span></div><div class="table-wrap"><table><thead><tr>' +
+    '<th>Date</th><th>Statut</th><th class="num">Entrées</th><th class="num">Séries</th><th class="num">Volume (kg)</th><th class="num">1RM max</th><th class="num">RIR moy.</th><th class="num">Durée (min)</th><th class="num">FC moy.</th><th class="num">FC max</th><th class="num">Calories</th><th class="num">Densité (kg/min)</th>' +
+    '</tr></thead><tbody>';
+  const sessionsDesc = [...view.sessions].sort((a, b) => b.date.localeCompare(a.date));
+  for(const s of sessionsDesc){
+    const badge = s.status === 'both' ? '<span class="badge both">Carnet + Garmin</span>' : (s.status === 'carnet' ? '<span class="badge carnet">Carnet seul</span>' : '<span class="badge garmin">Garmin seul</span>');
+    html += '<tr><td><b>' + esc(dateLong(s.date)) + '</b></td><td>' + badge + '</td>' +
+      '<td class="num">' + (s.carnet ? s.carnet.count : '—') + '</td>' +
+      '<td class="num">' + (s.carnet ? s.carnet.sets : '—') + '</td>' +
+      '<td class="num">' + (s.carnet ? fmtInt(s.carnet.volume) : '—') + '</td>' +
+      '<td class="num">' + (s.carnet ? fmt(s.carnet.maxRM, 1) : '—') + '</td>' +
+      '<td class="num">' + (s.carnet && s.carnet.avgRir != null ? fmt(s.carnet.avgRir, 2) : '—') + '</td>' +
+      '<td class="num">' + (s.garmin ? fmt(s.garmin.durationMin, 1) : '—') + '</td>' +
+      '<td class="num">' + (s.garmin && s.garmin.avgHR != null ? fmtInt(s.garmin.avgHR) : '—') + '</td>' +
+      '<td class="num">' + (s.garmin && s.garmin.maxHR != null ? fmtInt(s.garmin.maxHR) : '—') + '</td>' +
+      '<td class="num">' + (s.garmin && s.garmin.calories ? fmtInt(s.garmin.calories) : '—') + '</td>' +
+      '<td class="num">' + (s.density != null ? fmt(s.density, 1) : '—') + '</td></tr>';
+  }
+  if(!sessionsDesc.length) html += '<tr><td colspan="12" class="muted" style="text-align:center;padding:20px;">Aucune séance sur la période.</td></tr>';
+  html += '</tbody></table></div></div>';
+
+  // Exercises table
+  html += '<div class="card"><div class="card-head"><h2>Exercices</h2><span class="sub">' + view.exList.length + ' exercice(s) · ' + esc(periodLabel) + '</span></div><div class="table-wrap"><table><thead><tr>' +
+    '<th>Exercice</th><th>Type</th><th class="num">Séances</th><th class="num">Entrées</th><th class="num">Volume total (kg)</th><th class="num">1RM actuel</th><th class="num">Record</th><th class="num">Progression</th><th>Dernière séance</th>' +
+    '</tr></thead><tbody>';
+  for(const x of view.exList){
+    html += '<tr><td><b>' + esc(x.name) + '</b></td><td class="muted">' + esc(x.type) + '</td>' +
+      '<td class="num">' + x.sessions + '</td><td class="num">' + x.entries + '</td>' +
+      '<td class="num">' + fmtInt(x.volume) + '</td>' +
+      '<td class="num"><b>' + fmt(x.current, 1) + '</b></td><td class="num">' + fmt(x.record, 1) + '</td>' +
+      '<td class="num" style="color:' + (x.progress == null ? 'var(--muted)' : (x.progress >= 0 ? 'var(--green)' : 'var(--red)')) + ';font-weight:700;">' + (x.progress == null ? '—' : ((x.progress >= 0 ? '+' : '') + fmt(x.progress, 1) + ' %')) + '</td>' +
+      '<td class="muted">' + esc(dateLong(x.lastDate)) + '</td></tr>';
+  }
+  if(!view.exList.length) html += '<tr><td colspan="9" class="muted" style="text-align:center;padding:20px;">Aucun exercice sur la période.</td></tr>';
+  html += '</tbody></table></div></div>';
+
+  app.innerHTML = html;
+
+  const exSel = document.getElementById('ex-select');
+  if(exSel){
+    exSel.addEventListener('change', () => {
+      selectedExerciseId = exSel.value;
+      renderDashboard();
+    });
+  }
+}
+
+function kpiCard(label, value, unit, sub, accent){
+  return '<div class="card kpi' + (accent ? ' accent' : '') + '">' +
+    '<div class="k-lbl">' + esc(label) + '</div>' +
+    '<div class="k-val">' + esc(value) + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div>' +
+    (sub ? '<div class="k-sub">' + esc(sub) + '</div>' : '') +
+  '</div>';
+}
+
+/* ============================================================
+   CHARGEMENT / CONNEXION
+   ============================================================ */
+function showLoading(){
+  controls.hidden = true;
+  app.innerHTML = '<div class="loading">Chargement des données depuis Google Sheets…</div>';
+}
+
+function showConnect(message){
+  controls.hidden = true;
+  app.innerHTML = '<div class="card welcome">' +
+    '<h1>Connecter le dashboard</h1>' +
+    '<p>Le dashboard lit les données du Sheet via le même script Apps Script que l\'app (action <code>restore</code>). Renseigne l\'URL de déploiement et le jeton secret une seule fois : ils sont conservés dans ce navigateur.</p>' +
+    (message ? '<div class="err-banner">' + esc(message) + '</div>' : '') +
+    '<form id="connect-form" class="stack" novalidate>' +
+      '<div class="field"><label for="c-url">URL du script (…/exec)</label><input id="c-url" class="input" type="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(cfg.url) + '"></div>' +
+      '<div class="field"><label for="c-token">Jeton secret</label><input id="c-token" class="input" type="text" autocomplete="off" spellcheck="false" placeholder="le même que dans Code.gs" value="' + esc(cfg.token) + '"></div>' +
+      '<div class="row-btns"><button type="submit" class="btn primary" style="flex:1;justify-content:center;">Charger les données</button><button type="button" class="btn" id="c-import">Importer un JSON</button></div>' +
+      '<p class="hint">Repli : importer une sauvegarde JSON exportée de l\'app (sans les données Garmin).</p>' +
+    '</form>' +
+  '</div>';
+  const form = document.getElementById('connect-form');
+  form.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const url = document.getElementById('c-url').value.trim();
+    const token = document.getElementById('c-token').value.trim();
+    const ok = /^https:\/\//i.test(url) || /^http:\/\/localhost(:\d+)?\//i.test(url);
+    if(!url || !ok){ showConnect('URL invalide (elle doit commencer par https://).'); return; }
+    if(!token){ showConnect('Saisis le jeton secret.'); return; }
+    cfg = {url: url, token: token};
+    saveCfg();
+    loadData(true);
+  });
+  document.getElementById('c-import').addEventListener('click', () => {
+    document.getElementById('import-file').value = '';
+    document.getElementById('import-file').click();
+  });
+}
+
+let refreshBusy = false;
+const refreshBtnEl = document.getElementById('btn-refresh');
+const refreshBtnHtml = refreshBtnEl.innerHTML;
+function setRefreshBusy(on){
+  refreshBusy = on;
+  refreshBtnEl.disabled = on;
+  refreshBtnEl.innerHTML = on ? 'Chargement…' : refreshBtnHtml;
+}
+
+async function loadData(manual){
+  if(!cfg.url || !cfg.token){ showConnect(); return; }
+  if(loading) return;
+  loading = true;
+  lastError = null;
+  if(!prepared) showLoading();
+  else setRefreshBusy(true);
+  try{
+    const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 20000) : null;
+    let res;
+    try{
+      res = await fetch(cfg.url, {
+        method: 'POST', redirect: 'follow',
+        headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        body: JSON.stringify({token: cfg.token, action: 'restore'}),
+        signal: controller ? controller.signal : undefined
+      });
+    }finally{
+      if(timer) clearTimeout(timer);
+    }
+    const text = await res.text();
+    let data = null;
+    try{ data = JSON.parse(text); }catch(e){}
+    if(!data || !data.ok) throw new Error((data && data.error) || ('Réponse invalide (HTTP ' + res.status + ')'));
+    rawData = {
+      exercises: data.exercises || [],
+      entries: data.entries || [],
+      garmin: data.garmin || [],
+      fetchedAt: new Date().toISOString(),
+      updatedAt: data.updatedAt || null
+    };
+    saveCache();
+    prepared = prepare(rawData);
+    loading = false;
+    renderDashboard();
+  }catch(err){
+    loading = false;
+    let msg = err && err.name === 'AbortError' ? 'délai dépassé' : (err instanceof TypeError ? 'script injoignable (réseau, URL ou déploiement)' : ((err && err.message) || 'erreur réseau'));
+    lastError = msg;
+    if(prepared){
+      renderDashboard();
+    }else if(rawData && rawData.entries){
+      prepared = prepare(rawData);
+      renderDashboard();
+    }else{
+      showConnect('Impossible de charger les données : ' + msg);
+    }
+  }finally{
+    loading = false;
+    setRefreshBusy(false);
+  }
+}
+
+/* ============================================================
+   RÉGLAGES (modal)
+   ============================================================ */
+function openSettings(){
+  modalRoot.innerHTML = '<div class="overlay" id="ov"><div class="modal">' +
+    '<div class="modal-head"><h2>Connexion Google Sheets</h2><button class="icon-btn" id="m-close" aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+    '<form id="settings-form" class="stack" novalidate>' +
+      '<div class="field"><label for="s-url">URL du script (…/exec)</label><input id="s-url" class="input" type="url" autocomplete="off" spellcheck="false" value="' + esc(cfg.url) + '"></div>' +
+      '<div class="field"><label for="s-token">Jeton secret</label><input id="s-token" class="input" type="text" autocomplete="off" spellcheck="false" value="' + esc(cfg.token) + '"></div>' +
+      '<div class="row-btns"><button type="submit" class="btn primary">Enregistrer et actualiser</button><button type="button" class="btn" id="s-import">Importer un JSON</button></div>' +
+      '<p class="hint">Les données sont lues via l\'action <code>restore</code> du script Apps Script (entrées, exercices, Garmin).</p>' +
+    '</form>' +
+  '</div></div>';
+  const close = () => { modalRoot.innerHTML = ''; };
+  document.getElementById('m-close').addEventListener('click', close);
+  document.getElementById('ov').addEventListener('click', e => { if(e.target.id === 'ov') close(); });
+  document.getElementById('settings-form').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const url = document.getElementById('s-url').value.trim();
+    const token = document.getElementById('s-token').value.trim();
+    const ok = /^https:\/\//i.test(url) || /^http:\/\/localhost(:\d+)?\//i.test(url);
+    if(!url || !ok || !token){ alert('URL (https://…/exec) et jeton requis.'); return; }
+    cfg = {url: url, token: token};
+    saveCfg();
+    close();
+    loadData(true);
+  });
+  document.getElementById('s-import').addEventListener('click', () => {
+    close();
+    document.getElementById('import-file').value = '';
+    document.getElementById('import-file').click();
+  });
+}
+
+document.getElementById('btn-settings').addEventListener('click', openSettings);
+document.getElementById('period').addEventListener('change', ev => {
+  currentPeriod = ev.target.value;
+  renderDashboard();
+});
+document.getElementById('btn-refresh').addEventListener('click', () => loadData(true));
+
+document.getElementById('import-file').addEventListener('change', ev => {
+  const file = ev.target.files && ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(String(reader.result));
+      if(!data || !Array.isArray(data.exercises) || !Array.isArray(data.entries)) throw new Error('format');
+      rawData = {exercises: data.exercises, entries: data.entries, garmin: data.garmin || [], fetchedAt: new Date().toISOString()};
+      saveCache();
+      prepared = prepare(rawData);
+      lastError = null;
+      renderDashboard();
+    }catch(e){
+      alert('Fichier JSON invalide.');
+    }
+  };
+  reader.readAsText(file);
+});
+
+/* ============================================================
+   DÉMARRAGE
+   ============================================================ */
+if(rawData && rawData.entries && rawData.entries.length){
+  prepared = prepare(rawData);
+  renderDashboard();
+  if(cfg.url && cfg.token) loadData(false); // rafraîchissement auto si configuré
+}else if(cfg.url && cfg.token){
+  loadData(true);
+}else{
+  showConnect();
+}
+
+})();
+</script>
+</body>
+</html>

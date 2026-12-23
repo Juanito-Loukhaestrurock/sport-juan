@@ -19,6 +19,8 @@ export/import JSON et CSV (pour le tableur).
 - **Synchro automatique Google Sheets** (onglets `Carnet_Entrées`, `Carnet_Exercices`, `Carnet_Séances`, `Carnet_Sync`) :
   mise en place dans [`apps-script/README.md`](apps-script/README.md) (script `apps-script/Code.gs`)
 - **Garmin Connect → `Garmin_Seances`** : script local `garmin/garmin_sync.py`, voir [`garmin/README.md`](garmin/README.md)
+- **Dashboard desktop** (`muscu/dashboard/`) : analyse complète sur ordinateur (KPI, volume hebdo + durée Garmin, volume par exercice, progression 1RM, densité par séance, FC vs RIR, tableaux séances/exercices, écarts) — lit les données via l'action `restore` du script Apps Script
+  → https://juanito-loukhaestrurock.github.io/sport-juan/muscu/dashboard/
 
 **En ligne (GitHub Pages)** : https://juanito-loukhaestrurock.github.io/sport-juan/muscu/
 
