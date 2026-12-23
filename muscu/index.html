@@ -1963,13 +1963,13 @@ updateSyncUi();
 
 window.addEventListener('online', () => {
   updateSyncUi();
-  if(syncConfigured()) syncNow(false);
+  if(syncConfigured() && syncCfg.pending) syncNow(false);
 });
 window.addEventListener('offline', () => { updateSyncUi(); });
 document.addEventListener('visibilitychange', () => {
   if(!document.hidden && syncConfigured() && syncCfg.pending) scheduleSync(400);
 });
-if(syncConfigured()) scheduleSync(1200);
+if(syncConfigured() && syncCfg.pending) scheduleSync(1200);
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', () => {
